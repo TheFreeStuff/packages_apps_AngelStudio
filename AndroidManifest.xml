@@ -7,7 +7,7 @@
     <application
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.DeviceDefault.DayNight">
+        android:theme="@style/Theme.AngelStudio">
         <activity
             android:name=".StudioActivity"
             android:exported="true">
