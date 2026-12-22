@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Angel Studio</string>
+    <string name="preview_wifi">Wi-Fi</string>
+    <string name="state_on">Activado</string>
+    <string name="state_off">Desactivado</string>
+    <string name="preview_level">Control de muestra</string>
+    <string name="glass_title">Cristal</string>
+    <string name="glass_lite">Ligero</string>
+    <string name="glass_frosted">Esmerilado</string>
+    <string name="glass_liquid">Líquido</string>
+    <string name="glass_note">Líquido es el que más gráficos consume. Si las animaciones van a tirones, elige Esmerilado o Ligero.</string>
+    <string name="accent_title">Color de acento</string>
+    <string name="accent_wallpaper">Fondo</string>
+    <string name="accent_azure">Azul</string>
+    <string name="accent_mint">Menta</string>
+    <string name="accent_coral">Coral</string>
+    <string name="accent_violet">Violeta</string>
+    <string name="accent_amber">Ámbar</string>
+    <string name="corners_title">Redondez de las esquinas</string>
+</resources>

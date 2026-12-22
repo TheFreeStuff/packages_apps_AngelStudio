@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Angel Studio</string>
+    <string name="preview_wifi">Wi-Fi</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+    <string name="preview_level">Preview slider</string>
+    <string name="glass_title">Glass</string>
+    <string name="glass_lite">Light</string>
+    <string name="glass_frosted">Frosted</string>
+    <string name="glass_liquid">Liquid</string>
+    <string name="glass_note">Liquid uses the most graphics power. If animations stutter, choose Frosted or Light.</string>
+    <string name="accent_title">Accent colour</string>
+    <string name="accent_wallpaper">Wallpaper</string>
+    <string name="accent_azure">Azure</string>
+    <string name="accent_mint">Mint</string>
+    <string name="accent_coral">Coral</string>
+    <string name="accent_violet">Violet</string>
+    <string name="accent_amber">Amber</string>
+    <string name="corners_title">Corner roundness</string>
+</resources>
