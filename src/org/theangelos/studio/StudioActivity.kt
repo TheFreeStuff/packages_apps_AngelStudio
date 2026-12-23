@@ -73,7 +73,7 @@ class StudioActivity : ComponentActivity() {
             ".ColorRoom" -> Room.COLOR
             ".NoticesRoom",
             ".VolumeRoom" -> Room.NOTICES
-            ".TypeRoom" -> Room.TYPE
+            ".LockRoom" -> Room.LOCK
             ".BarsRoom" -> Room.BARS
             else -> null
         }

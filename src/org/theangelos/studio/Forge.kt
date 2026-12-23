@@ -33,6 +33,7 @@ import org.theangelos.ui.settings.AngelOption
 import org.theangelos.ui.settings.AngelOptions
 import org.theangelos.ui.settings.AngelStyle
 import org.theangelos.ui.settings.IconMask
+import org.theangelos.ui.settings.LockInk
 import org.theangelos.ui.settings.Pigment
 import org.theangelos.ui.settings.TileShape
 import org.theangelos.ui.shape.toShape
@@ -159,6 +160,17 @@ internal object Forge {
         for (state in listOf("active", "stretch")) {
             dp("navigation_edge_${state}_edge_corners", roundness)
             dp("navigation_edge_${state}_far_corners", roundness)
+        }
+
+        // The sheet behind the notifications, and what replaces the blur when it is off.
+        val ground = style[AngelOptions.GroundTone]
+        for ((mode, sheet, solid) in
+            listOf(Triple("night", 0.12f, 0.10f), Triple("notnight", 0.80f, 0.88f))) {
+            fun tone(lightness: Float) =
+                Value.Argb(Color.hsl(ground.toneHue, ground.toneSaturation, lightness))
+            put("color/notification_scrim_base@$mode", tone(sheet))
+            put("color/notification_scrim_fallback@$mode", tone(solid))
+            put("color/shade_panel_fallback@$mode", tone(solid))
         }
 
         // The emergency button stays red, but a red that came out of a jar.
@@ -366,6 +378,16 @@ internal object Forge {
         Settings.Secure.putString(resolver, key, json.toString())
     }
 
+    private fun lockInk(context: Context, style: AngelStyle): Int? =
+        when (style[AngelOptions.LockColor]) {
+            LockInk.WALLPAPER -> null
+            LockInk.ACCENT -> style.accentColor(context, dark = true)
+            LockInk.CHALK -> AngelPigments.Chalk
+            LockInk.NAPLES -> AngelPigments.Naples
+            LockInk.LISA -> AngelPigments.Lisa
+            LockInk.SANGUINE -> AngelPigments.Sanguine
+        }?.toArgb()
+
     private fun platformSettings(context: Context, style: AngelStyle, previous: AngelStyle?) {
         val resolver = context.contentResolver
         fun changed(option: AngelOption<*>) =
@@ -397,6 +419,14 @@ internal object Forge {
             context.getSystemService(ActivityManager::class.java)?.forceStopPackage(LAUNCHER)
         }
 
+        // The launcher watches these two and lays itself out again.
+        for ((key, option) in
+            listOf(KEY_HOME_ICONS to AngelOptions.HomeIcons, KEY_HOME_NAMES to AngelOptions.HomeNames)) {
+            if (Settings.Secure.getInt(resolver, key, 100) != style[option]) {
+                Settings.Secure.putInt(resolver, key, style[option])
+            }
+        }
+
         // system_server hands this one to every app as it starts.
         val systemFont = style[AngelOptions.SystemFont].family.orEmpty()
         if (Settings.Secure.getString(resolver, KEY_SYSTEM_FONT).orEmpty() != systemFont) {
@@ -404,19 +434,42 @@ internal object Forge {
         }
 
         val lockFont = style[AngelOptions.LockFont].family
-        if (Settings.Secure.getString(resolver, KEY_LOCK_FONT) != lockFont) {
+        val ink = lockInk(context, style)
+        val inkName = ink?.toString().orEmpty()
+        if (
+            Settings.Secure.getString(resolver, KEY_LOCK_FONT) != lockFont ||
+                Settings.Secure.getString(resolver, KEY_LOCK_INK).orEmpty() != inkName
+        ) {
             Settings.Secure.putString(resolver, KEY_LOCK_FONT, lockFont)
+            Settings.Secure.putString(resolver, KEY_LOCK_INK, inkName)
             // The lock screen only rebuilds its clock when the clock setting itself changes.
             Settings.Secure.putString(
                 resolver,
                 "lock_screen_custom_clock_face",
                 JSONObject()
                     .put("clockId", "DEFAULT")
+                    // Nothing is written for null, which leaves the color to the wallpaper.
+                    .putOpt("seedColor", ink)
                     .put(
                         "metadata",
                         JSONObject().put("appliedTimestamp", System.currentTimeMillis()),
                     )
                     .toString(),
+            )
+        }
+
+        if (changed(AngelOptions.LockBig)) {
+            Settings.Secure.putInt(
+                resolver,
+                "lockscreen_use_double_line_clock",
+                if (style[AngelOptions.LockBig]) 1 else 0,
+            )
+        }
+        if (changed(AngelOptions.LockMedia)) {
+            Settings.Secure.putInt(
+                resolver,
+                "media_controls_lock_screen",
+                if (style[AngelOptions.LockMedia]) 1 else 0,
             )
         }
 
@@ -466,6 +519,9 @@ internal object Forge {
     }
 
     private const val KEY_ICON_OIL = "angel_icon_oil"
+    private const val KEY_HOME_ICONS = "angel_home_icons"
+    private const val KEY_HOME_NAMES = "angel_home_names"
     private const val KEY_LOCK_FONT = "angel_lock_font"
+    private const val KEY_LOCK_INK = "angel_lock_ink"
     private const val KEY_SYSTEM_FONT = "angel_system_font"
 }

@@ -51,13 +51,19 @@ ROOMS = [
         ("TileLabels", ("Show names", "Mostrar nombres"), None),
         ("TileLabelSize", ("Name size", "Tamaño del nombre"), None),
     ]),
-    ("TYPE", "Bone", True, ("Lettering", "Letra"), ("Fonts for titles, text, lock screen and system", "Tipografías de títulos, texto, bloqueo y sistema"), [
+    ("TYPE", "Bone", True, ("Lettering", "Letra"), ("Fonts for titles, text and system", "Tipografías de títulos, texto y sistema"), [
         ("DisplayFont", ("Titles and clocks", "Títulos y relojes"), None),
         ("TextFont", ("Text of the panel", "Texto del panel"), None),
-        ("LockFont", ("Lock screen clock", "Reloj de la pantalla de bloqueo"), None),
         ("SystemFont", ("Whole system", "Todo el sistema"), ("Apps that bring their own font will not change. The others take it when they start, so restart the phone to see it everywhere.", "Las apps con tipografía propia no cambian. Las demás la cogen al arrancar: reinicia el móvil para verla en todas partes.")),
         ("Weight", ("Weight of the names", "Grosor de los nombres"), None),
         ("Capitals", ("Names in capitals", "Nombres en mayúsculas"), None),
+    ]),
+    ("LOCK", "Lisa", False, ("Lock screen", "Pantalla de bloqueo"), ("Clock, music and charging", "Reloj, música y carga"), [
+        ("LockFont", ("Lettering of the clock", "Letra del reloj"), None),
+        ("LockColor", ("Paint of the clock", "Pintura del reloj"), None),
+        ("LockBig", ("Large clock", "Reloj grande"), ("It still shrinks when there are notifications.", "Se encoge igualmente cuando hay notificaciones.")),
+        ("LockMedia", ("Music player", "Reproductor de música"), None),
+        ("ChargeScene", ("Paint the critic when charging", "Pintar al crítico al cargar"), ("His niche fills up to the level of the battery. Off, you get the ripple of Android.", "Su hornacina se llena hasta el nivel de la batería. Desactivado, sale la onda de Android.")),
     ]),
     ("SHAPE", "Madder", True, ("Shape and movement", "Forma y movimiento"), ("Corners, icons, speed and bounce", "Esquinas, iconos, velocidad y rebote"), [
         ("Corners", ("Corner roundness", "Redondez de las esquinas"), None),
@@ -75,11 +81,14 @@ ROOMS = [
         ("NotificationOpacity", ("Opacity of notifications", "Opacidad de las notificaciones"), None),
         ("NotificationText", ("Text size of notifications", "Tamaño del texto de las notificaciones"), None),
         ("MediaCorners", ("Corners of the music player", "Esquinas del reproductor"), None),
+        ("MediaColors", ("Color of the music player", "Color del reproductor"), ("Changes with the next song.", "Cambia con la siguiente canción.")),
         ("VolumeCorners", ("Corners of the volume bar", "Esquinas de la barra de volumen"), None),
         ("VolumeWidth", ("Width of the volume bar", "Ancho de la barra de volumen"), None),
         ("VolumeHeight", ("Height of the volume bar", "Alto de la barra de volumen"), None),
     ]),
-    ("HOME", "Malachite", False, ("Home screen", "Pantalla de inicio"), ("Blur, menus and page dots", "Desenfoque, menús y puntos de página"), [
+    ("HOME", "Malachite", False, ("Home screen", "Pantalla de inicio"), ("Icons, blur, menus and page dots", "Iconos, desenfoque, menús y puntos de página"), [
+        ("HomeIcons", ("Icon size", "Tamaño de los iconos"), None),
+        ("HomeNames", ("Size of the names", "Tamaño de los nombres"), None),
         ("HomeBlur", ("Blur behind the app drawer", "Desenfoque tras el cajón de apps"), None),
         ("HomeMenuBlur", ("Blur behind folders", "Desenfoque tras las carpetas"), None),
         ("HomeMenuCorners", ("Corners of app lists and menus", "Esquinas de listas y menús"), None),
@@ -118,6 +127,8 @@ VALUES = {
     "TilePalette": [("ACCENT", "Only the accent", "Solo el acento"), ("COLORFUL", "One each", "Uno para cada uno")],
     "SliderLayout": [("PILLARS", "Vertical", "Verticales"), ("BARS", "Horizontal", "Horizontales")],
     "SliderShape": [("ARCH", "Niche", "Hornacina"), ("CAPSULE", "Capsule", "Cápsula"), ("BLOCK", "Block", "Bloque")],
+    "LockInk": [("WALLPAPER", "Wallpaper", "Fondo de pantalla"), ("ACCENT", "The accent", "El acento"), ("CHALK", "Chalk", "Tiza"), ("NAPLES", "Naples yellow", "Amarillo de Nápoles"), ("LISA", "Lisa green", "Verde Lisa"), ("SANGUINE", "Sanguine", "Sanguina")],
+    "MediaPigment": [("COVER", "From the cover", "De la carátula"), ("ACCENT", "The accent", "El acento")],
     "ConnectionLayout": [("PLAQUES", "Plaques", "Placas"), ("MEDALLIONS", "Small tiles", "Botones pequeños")],
     "ControlModule": [("CONTROLS", "Connections and sliders", "Conexiones y barras"), ("MEDIA", "Media player", "Reproductor"), ("TILES", "Tiles", "Botones")],
     "IconMask": [("SYSTEM", "System", "Sistema"), ("CIRCLE", "Medallion", "Medallón"), ("SQUIRCLE", "Pebble", "Canto rodado"), ("ARCH", "Arch", "Arco"), ("SHIELD", "Shield", "Escudo"), ("FLOWER", "Flower", "Flor"), ("HEXAGON", "Hexagon", "Hexágono"), ("LEAF", "Leaf", "Hoja"), ("DROP", "Drop", "Gota")],

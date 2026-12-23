@@ -21,6 +21,8 @@ import org.theangelos.ui.settings.GlassTier
 import org.theangelos.ui.settings.Ground
 import org.theangelos.ui.settings.IconMask
 import org.theangelos.ui.settings.LabelWeight
+import org.theangelos.ui.settings.LockInk
+import org.theangelos.ui.settings.MediaPigment
 import org.theangelos.ui.settings.PaletteStyle
 import org.theangelos.ui.settings.Pigment
 import org.theangelos.ui.settings.QuickPulldown
@@ -114,10 +116,22 @@ internal enum class Room(
         listOf(
             AngelOptions.DisplayFont,
             AngelOptions.TextFont,
-            AngelOptions.LockFont,
             AngelOptions.SystemFont,
             AngelOptions.Weight,
             AngelOptions.Capitals,
+        ),
+    ),
+    LOCK(
+        R.string.room_lock,
+        R.string.room_lock_summary,
+        AngelPigments.Lisa,
+        preview = false,
+        listOf(
+            AngelOptions.LockFont,
+            AngelOptions.LockColor,
+            AngelOptions.LockBig,
+            AngelOptions.LockMedia,
+            AngelOptions.ChargeScene,
         ),
     ),
     SHAPE(
@@ -147,6 +161,7 @@ internal enum class Room(
             AngelOptions.NotificationOpacity,
             AngelOptions.NotificationText,
             AngelOptions.MediaCorners,
+            AngelOptions.MediaColors,
             AngelOptions.VolumeCorners,
             AngelOptions.VolumeWidth,
             AngelOptions.VolumeHeight,
@@ -158,6 +173,8 @@ internal enum class Room(
         AngelPigments.Malachite,
         preview = false,
         listOf(
+            AngelOptions.HomeIcons,
+            AngelOptions.HomeNames,
             AngelOptions.HomeBlur,
             AngelOptions.HomeMenuBlur,
             AngelOptions.HomeMenuCorners,
@@ -228,10 +245,14 @@ internal fun titleOf(option: AngelOption<*>): Int =
         AngelOptions.TileLabelSize -> R.string.option_tile_label_size
         AngelOptions.DisplayFont -> R.string.option_display_font
         AngelOptions.TextFont -> R.string.option_text_font
-        AngelOptions.LockFont -> R.string.option_lock_font
         AngelOptions.SystemFont -> R.string.option_system_font
         AngelOptions.Weight -> R.string.option_weight
         AngelOptions.Capitals -> R.string.option_capitals
+        AngelOptions.LockFont -> R.string.option_lock_font
+        AngelOptions.LockColor -> R.string.option_lock_color
+        AngelOptions.LockBig -> R.string.option_lock_big
+        AngelOptions.LockMedia -> R.string.option_lock_media
+        AngelOptions.ChargeScene -> R.string.option_charge_scene
         AngelOptions.Corners -> R.string.option_corners
         AngelOptions.DialogCorners -> R.string.option_dialog_corners
         AngelOptions.Icons -> R.string.option_icons
@@ -245,9 +266,12 @@ internal fun titleOf(option: AngelOption<*>): Int =
         AngelOptions.NotificationOpacity -> R.string.option_notification_opacity
         AngelOptions.NotificationText -> R.string.option_notification_text
         AngelOptions.MediaCorners -> R.string.option_media_corners
+        AngelOptions.MediaColors -> R.string.option_media_colors
         AngelOptions.VolumeCorners -> R.string.option_volume_corners
         AngelOptions.VolumeWidth -> R.string.option_volume_width
         AngelOptions.VolumeHeight -> R.string.option_volume_height
+        AngelOptions.HomeIcons -> R.string.option_home_icons
+        AngelOptions.HomeNames -> R.string.option_home_names
         AngelOptions.HomeBlur -> R.string.option_home_blur
         AngelOptions.HomeMenuBlur -> R.string.option_home_menu_blur
         AngelOptions.HomeMenuCorners -> R.string.option_home_menu_corners
@@ -283,8 +307,11 @@ internal fun noteOf(option: AngelOption<*>): Int? =
         AngelOptions.ControlEnabled -> R.string.note_control_enabled
         AngelOptions.ControlMargin -> R.string.note_control_margin
         AngelOptions.SystemFont -> R.string.note_system_font
+        AngelOptions.LockBig -> R.string.note_lock_big
+        AngelOptions.ChargeScene -> R.string.note_charge_scene
         AngelOptions.Icons -> R.string.note_icons
         AngelOptions.IconOil -> R.string.note_icon_oil
+        AngelOptions.MediaColors -> R.string.note_media_colors
         AngelOptions.BarSeconds -> R.string.note_bar_seconds
         AngelOptions.BarPulldown -> R.string.note_bar_pulldown
         else -> null
@@ -355,6 +382,14 @@ internal fun labelOf(value: Enum<*>): Int =
         SliderShape.ARCH -> R.string.slider_shape_arch
         SliderShape.CAPSULE -> R.string.slider_shape_capsule
         SliderShape.BLOCK -> R.string.slider_shape_block
+        LockInk.WALLPAPER -> R.string.lock_ink_wallpaper
+        LockInk.ACCENT -> R.string.lock_ink_accent
+        LockInk.CHALK -> R.string.lock_ink_chalk
+        LockInk.NAPLES -> R.string.lock_ink_naples
+        LockInk.LISA -> R.string.lock_ink_lisa
+        LockInk.SANGUINE -> R.string.lock_ink_sanguine
+        MediaPigment.COVER -> R.string.media_pigment_cover
+        MediaPigment.ACCENT -> R.string.media_pigment_accent
         ConnectionLayout.PLAQUES -> R.string.connection_layout_plaques
         ConnectionLayout.MEDALLIONS -> R.string.connection_layout_medallions
         ControlModule.CONTROLS -> R.string.control_module_controls

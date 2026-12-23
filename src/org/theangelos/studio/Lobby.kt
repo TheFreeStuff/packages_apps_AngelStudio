@@ -243,8 +243,11 @@ private fun RoomRow(room: Room, style: AngelStyle, onEnter: (Room) -> Unit) {
         val paint = rememberAngelPaint(room.pigment)
         Box(
             Modifier.size(46.dp)
-                .angelPainted(RoundedCornerShape(50, 50, 18, 18), paint) { 1f }
-        )
+                .angelPainted(RoundedCornerShape(50, 50, 18, 18), paint) { 1f },
+            Alignment.Center,
+        ) {
+            RoomSign(room, Modifier.size(24.dp))
+        }
         Column(Modifier.weight(1f)) {
             AngelText(
                 stringResource(room.title),
