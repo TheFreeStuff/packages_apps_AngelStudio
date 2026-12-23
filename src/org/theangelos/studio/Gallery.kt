@@ -9,14 +9,21 @@ import androidx.annotation.StringRes
 import org.theangelos.ui.settings.AngelOptions as O
 import org.theangelos.ui.settings.AngelStyle
 import org.theangelos.ui.settings.AngelTypeface
+import org.theangelos.ui.settings.BatteryPercent
+import org.theangelos.ui.settings.BatteryStyle
 import org.theangelos.ui.settings.ConnectionLayout
+import org.theangelos.ui.settings.ControlLayout
 import org.theangelos.ui.settings.GlassTier
 import org.theangelos.ui.settings.Ground
+import org.theangelos.ui.settings.IconMask
 import org.theangelos.ui.settings.LabelWeight
+import org.theangelos.ui.settings.LockInk
 import org.theangelos.ui.settings.PaletteStyle
 import org.theangelos.ui.settings.Pigment
+import org.theangelos.ui.settings.QuickPulldown
 import org.theangelos.ui.settings.SliderLayout
 import org.theangelos.ui.settings.SliderShape
+import org.theangelos.ui.settings.SwitchForm
 import org.theangelos.ui.settings.TileFill
 import org.theangelos.ui.settings.TileIdle
 import org.theangelos.ui.settings.TilePalette
@@ -25,6 +32,59 @@ import org.theangelos.ui.settings.TileShape
 /** Looks that ship with the system, each arguing for something different. */
 internal enum class Work(@StringRes val title: Int, val style: AngelStyle) {
     LISA(R.string.work_lisa, AngelStyle()),
+    CRYSTAL(
+        R.string.work_crystal,
+        AngelStyle()
+            .with(O.Accent, Pigment.CUSTOM)
+            .with(O.Hue, 211)
+            .with(O.Saturation, 100)
+            .with(O.GroundTone, Ground.CRYSTAL)
+            .with(O.Layout, ControlLayout.GRID)
+            .with(O.TileColors, TilePalette.SIGNAL)
+            .with(O.TileStyle, TileFill.SOLID)
+            .with(O.TileForm, TileShape.CIRCLE)
+            .with(O.SliderForm, SliderShape.CAPSULE)
+            .with(O.Tier, GlassTier.LIQUID)
+            // The middle of the glass slider: tinted enough to read on, clear enough to be glass.
+            .with(O.Opacity, 42)
+            .with(O.Veil, 62)
+            .with(O.Blur, 55)
+            .with(O.Rim, 100)
+            .with(O.Grain, 0)
+            .with(O.IconOil, 0)
+            .with(O.ControlGap, 15)
+            .with(O.ControlMargin, 16)
+            .with(O.ControlMascot, false)
+            .with(O.ControlRemarks, false)
+            .with(O.BarPulldown, QuickPulldown.RIGHT)
+            .with(O.DisplayFont, AngelTypeface.INTER)
+            .with(O.TextFont, AngelTypeface.INTER)
+            .with(O.SystemFont, AngelTypeface.INTER)
+            .with(O.LockFont, AngelTypeface.INTER)
+            .with(O.LockColor, LockInk.WHITE)
+            .with(O.ChargeScene, false)
+            .with(O.Corners, 130)
+            .with(O.DialogCorners, 36)
+            .with(O.MenuCorners, 26)
+            .with(O.SwitchStyle, SwitchForm.PILL)
+            .with(O.Icons, IconMask.SQUIRCLE)
+            .with(O.MotionBounce, 45)
+            .with(O.MotionPress, 10)
+            .with(O.NotificationCorners, 26)
+            .with(O.NotificationGap, 8)
+            .with(O.NotificationOpacity, 45)
+            .with(O.MediaCorners, 30)
+            .with(O.VolumeCorners, 30)
+            .with(O.VolumeWidth, 60)
+            .with(O.HomeMenuCorners, 32)
+            .with(O.HomeMenuBlur, 150)
+            .with(O.BarBattery, BatteryStyle.ICON)
+            .with(O.BarPercent, BatteryPercent.INSIDE)
+            .with(O.BarClockSize, 16)
+            .with(O.BarInset, 14)
+            .with(O.HandleWidth, 140)
+            .with(O.HandleThickness, 4),
+    ),
     HARBOUR(
         R.string.work_harbour,
         AngelStyle()

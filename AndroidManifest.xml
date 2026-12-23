@@ -12,6 +12,10 @@
     <uses-permission android:name="lineageos.permission.WRITE_SETTINGS" />
 
     <queries>
+        <!-- To name the tiles of other apps. -->
+        <intent>
+            <action android:name="android.service.quicksettings.action.QS_TILE" />
+        </intent>
         <package android:name="com.android.launcher3" />
         <package android:name="com.android.settings" />
         <package android:name="com.android.systemui" />

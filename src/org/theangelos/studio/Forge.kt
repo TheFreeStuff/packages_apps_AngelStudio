@@ -35,9 +35,11 @@ import org.theangelos.ui.settings.AngelStyle
 import org.theangelos.ui.settings.IconMask
 import org.theangelos.ui.settings.LockInk
 import org.theangelos.ui.settings.Pigment
+import org.theangelos.ui.settings.SwitchForm
 import org.theangelos.ui.settings.TileShape
 import org.theangelos.ui.shape.toShape
 import org.theangelos.ui.theme.AngelPigments
+import org.theangelos.ui.theme.AngelSignals
 import org.theangelos.ui.theme.accentColor
 import org.theangelos.ui.theme.contentColorOn
 
@@ -139,6 +141,32 @@ internal object Forge {
         dp("navigation_handle_radius", style[AngelOptions.HandleThickness] / 2f)
         dp("angel_media_corner_radius", style[AngelOptions.MediaCorners])
         dp("global_actions_corner_radius", style[AngelOptions.DialogCorners])
+        dp("angel_menu_corner", style[AngelOptions.MenuCorners])
+        dp("settingslib_entry_bg_radius", style[AngelOptions.MenuCorners] * 1.4f)
+        dp("angel_switch_corner", style[AngelOptions.SwitchCorners])
+        dp("angel_switch_thumb_corner", (style[AngelOptions.SwitchCorners] - 5f).coerceAtLeast(0f))
+        if (style[AngelOptions.SwitchStyle] == SwitchForm.PILL) {
+            dp("angel_switch_corner", 14)
+            dp("angel_switch_thumb_corner", 11)
+            dp("angel_switch_width", 62)
+            dp("angel_switch_thumb_on", 30)
+            dp("angel_switch_thumb_off", 30)
+            dp("angel_switch_thumb_height", 22)
+            dp("angel_switch_side_on", 3)
+            dp("angel_switch_side_off", 3)
+            dp("angel_switch_top", 3)
+            for ((mode, off) in listOf("night" to 0xFF48484E, "notnight" to 0xFFD9D9DE)) {
+                put("color/angel_switch_on@$mode", Value.Argb(AngelSignals.Green))
+                put("color/angel_switch_off@$mode", Value.Argb(Color(off)))
+                put("color/angel_switch_off_rim@$mode", Value.Argb(Color.Transparent))
+                put("color/angel_switch_on_thumb@$mode", Value.Argb(Color.White))
+                put("color/angel_switch_off_thumb@$mode", Value.Argb(Color.White))
+            }
+        }
+        put(
+            "string/angel_menu_font",
+            Value.Text(style[AngelOptions.DisplayFont].family ?: "sans-serif"),
+        )
         dp("status_bar_icon_drawing_size", 15f * style[AngelOptions.BarIcons] / 100f)
 
         fun sp(name: String, value: Number) = put("dimen/$name", Value.Sp(value.toFloat()))
@@ -386,6 +414,7 @@ internal object Forge {
             LockInk.NAPLES -> AngelPigments.Naples
             LockInk.LISA -> AngelPigments.Lisa
             LockInk.SANGUINE -> AngelPigments.Sanguine
+            LockInk.WHITE -> Color.White
         }?.toArgb()
 
     private fun platformSettings(context: Context, style: AngelStyle, previous: AngelStyle?) {

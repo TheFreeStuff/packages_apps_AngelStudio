@@ -16,25 +16,30 @@ import org.theangelos.ui.settings.BatteryPercent
 import org.theangelos.ui.settings.BatteryStyle
 import org.theangelos.ui.settings.ClockPosition
 import org.theangelos.ui.settings.ConnectionLayout
+import org.theangelos.ui.settings.ControlLayout
 import org.theangelos.ui.settings.ControlModule
 import org.theangelos.ui.settings.GlassTier
 import org.theangelos.ui.settings.Ground
 import org.theangelos.ui.settings.IconMask
 import org.theangelos.ui.settings.LabelWeight
+import org.theangelos.ui.settings.LinkSize
 import org.theangelos.ui.settings.LockInk
 import org.theangelos.ui.settings.MediaPigment
 import org.theangelos.ui.settings.PaletteStyle
+import org.theangelos.ui.settings.PartInk
 import org.theangelos.ui.settings.Pigment
+import org.theangelos.ui.settings.PlaqueTap
 import org.theangelos.ui.settings.QuickPulldown
 import org.theangelos.ui.settings.SliderLayout
 import org.theangelos.ui.settings.SliderShape
+import org.theangelos.ui.settings.SwitchForm
 import org.theangelos.ui.settings.TileFill
 import org.theangelos.ui.settings.TileIdle
 import org.theangelos.ui.settings.TilePalette
 import org.theangelos.ui.settings.TileShape
 import org.theangelos.ui.theme.AngelPigments
 
-/** The rooms of Angel Studio and what each of them changes. */
+/** The rooms of UltraTheme and what each of them changes. */
 internal enum class Room(
     @StringRes val title: Int,
     @StringRes val summary: Int,
@@ -69,6 +74,8 @@ internal enum class Room(
             AngelOptions.Blur,
             AngelOptions.Veil,
             AngelOptions.Opacity,
+            AngelOptions.StrokeSize,
+            AngelOptions.StrokeAngle,
             AngelOptions.Rim,
             AngelOptions.Tier,
         ),
@@ -80,9 +87,15 @@ internal enum class Room(
         preview = true,
         listOf(
             AngelOptions.ControlEnabled,
+            AngelOptions.Layout,
+            AngelOptions.Links,
             AngelOptions.Connections,
+            AngelOptions.PlaqueTouch,
+            AngelOptions.ControlHeight,
             AngelOptions.ControlSliders,
             AngelOptions.SliderForm,
+            AngelOptions.InkBrightness,
+            AngelOptions.InkVolume,
             AngelOptions.SliderPercent,
             AngelOptions.ControlVolume,
             AngelOptions.ControlMirrored,
@@ -101,6 +114,9 @@ internal enum class Room(
         listOf(
             AngelOptions.TileForm,
             AngelOptions.TileOff,
+            AngelOptions.TileTouches,
+            AngelOptions.TileLine,
+            AngelOptions.TileTilt,
             AngelOptions.TileColumns,
             AngelOptions.TileRowsCompact,
             AngelOptions.TileSize,
@@ -144,10 +160,14 @@ internal enum class Room(
         listOf(
             AngelOptions.Corners,
             AngelOptions.DialogCorners,
+            AngelOptions.MenuCorners,
+            AngelOptions.SwitchStyle,
+            AngelOptions.SwitchCorners,
             AngelOptions.Icons,
             AngelOptions.IconOil,
             AngelOptions.MotionSpeed,
             AngelOptions.MotionBounce,
+            AngelOptions.MotionPress,
             AngelOptions.SystemPace,
             AngelOptions.Haptics,
         ),
@@ -224,12 +244,20 @@ internal fun titleOf(option: AngelOption<*>): Int =
         AngelOptions.Blur -> R.string.option_blur
         AngelOptions.Veil -> R.string.option_veil
         AngelOptions.Opacity -> R.string.option_opacity
+        AngelOptions.StrokeSize -> R.string.option_stroke_size
+        AngelOptions.StrokeAngle -> R.string.option_stroke_angle
         AngelOptions.Rim -> R.string.option_rim
         AngelOptions.Tier -> R.string.option_tier
         AngelOptions.ControlEnabled -> R.string.option_control_enabled
+        AngelOptions.Layout -> R.string.option_layout
+        AngelOptions.Links -> R.string.option_links
         AngelOptions.Connections -> R.string.option_connections
+        AngelOptions.PlaqueTouch -> R.string.option_plaque_touch
+        AngelOptions.ControlHeight -> R.string.option_control_height
         AngelOptions.ControlSliders -> R.string.option_control_sliders
         AngelOptions.SliderForm -> R.string.option_slider_form
+        AngelOptions.InkBrightness -> R.string.option_ink_brightness
+        AngelOptions.InkVolume -> R.string.option_ink_volume
         AngelOptions.SliderPercent -> R.string.option_slider_percent
         AngelOptions.ControlVolume -> R.string.option_control_volume
         AngelOptions.ControlMirrored -> R.string.option_control_mirrored
@@ -240,6 +268,9 @@ internal fun titleOf(option: AngelOption<*>): Int =
         AngelOptions.ControlRemarks -> R.string.option_control_remarks
         AngelOptions.TileForm -> R.string.option_tile_form
         AngelOptions.TileOff -> R.string.option_tile_off
+        AngelOptions.TileTouches -> R.string.option_tile_touches
+        AngelOptions.TileLine -> R.string.option_tile_line
+        AngelOptions.TileTilt -> R.string.option_tile_tilt
         AngelOptions.TileColumns -> R.string.option_tile_columns
         AngelOptions.TileRowsCompact -> R.string.option_tile_rows_compact
         AngelOptions.TileSize -> R.string.option_tile_size
@@ -259,10 +290,14 @@ internal fun titleOf(option: AngelOption<*>): Int =
         AngelOptions.ChargeScene -> R.string.option_charge_scene
         AngelOptions.Corners -> R.string.option_corners
         AngelOptions.DialogCorners -> R.string.option_dialog_corners
+        AngelOptions.MenuCorners -> R.string.option_menu_corners
+        AngelOptions.SwitchStyle -> R.string.option_switch_style
+        AngelOptions.SwitchCorners -> R.string.option_switch_corners
         AngelOptions.Icons -> R.string.option_icons
         AngelOptions.IconOil -> R.string.option_icon_oil
         AngelOptions.MotionSpeed -> R.string.option_motion_speed
         AngelOptions.MotionBounce -> R.string.option_motion_bounce
+        AngelOptions.MotionPress -> R.string.option_motion_press
         AngelOptions.SystemPace -> R.string.option_system_pace
         AngelOptions.Haptics -> R.string.option_haptics
         AngelOptions.NotificationCorners -> R.string.option_notification_corners
@@ -309,12 +344,17 @@ internal fun noteOf(option: AngelOption<*>): Int? =
         AngelOptions.Veil -> R.string.note_veil
         AngelOptions.Tier -> R.string.note_tier
         AngelOptions.ControlEnabled -> R.string.note_control_enabled
+        AngelOptions.Layout -> R.string.note_layout
+        AngelOptions.PlaqueTouch -> R.string.note_plaque_touch
         AngelOptions.ControlMargin -> R.string.note_control_margin
         AngelOptions.ControlRemarks -> R.string.note_control_remarks
+        AngelOptions.TileTouches -> R.string.note_tile_touches
+        AngelOptions.TileTilt -> R.string.note_tile_tilt
         AngelOptions.SystemFont -> R.string.note_system_font
         AngelOptions.LockBig -> R.string.note_lock_big
         AngelOptions.LockDepth -> R.string.note_lock_depth
         AngelOptions.ChargeScene -> R.string.note_charge_scene
+        AngelOptions.MenuCorners -> R.string.note_menu_corners
         AngelOptions.Icons -> R.string.note_icons
         AngelOptions.IconOil -> R.string.note_icon_oil
         AngelOptions.MediaColors -> R.string.note_media_colors
@@ -337,11 +377,25 @@ internal fun labelOf(value: Enum<*>): Int =
         Pigment.BONE -> R.string.pigment_bone
         Pigment.LISA -> R.string.pigment_lisa
         Pigment.CUSTOM -> R.string.pigment_custom
+        PartInk.OWN -> R.string.part_ink_own
+        PartInk.OCHRE -> R.string.part_ink_ochre
+        PartInk.SANGUINE -> R.string.part_ink_sanguine
+        PartInk.VERDIGRIS -> R.string.part_ink_verdigris
+        PartInk.LAPIS -> R.string.part_ink_lapis
+        PartInk.MALACHITE -> R.string.part_ink_malachite
+        PartInk.MADDER -> R.string.part_ink_madder
+        PartInk.NAPLES -> R.string.part_ink_naples
+        PartInk.BONE -> R.string.part_ink_bone
+        PartInk.LISA -> R.string.part_ink_lisa
+        PartInk.UMBER -> R.string.part_ink_umber
+        PlaqueTap.MENU -> R.string.plaque_tap_menu
+        PlaqueTap.SWITCH -> R.string.plaque_tap_switch
         Ground.OLIVE -> R.string.ground_olive
         Ground.UMBER -> R.string.ground_umber
         Ground.SLATE -> R.string.ground_slate
         Ground.WINE -> R.string.ground_wine
         Ground.INK -> R.string.ground_ink
+        Ground.CRYSTAL -> R.string.ground_crystal
         PaletteStyle.TONAL_SPOT -> R.string.palette_style_tonal_spot
         PaletteStyle.VIBRANT -> R.string.palette_style_vibrant
         PaletteStyle.EXPRESSIVE -> R.string.palette_style_expressive
@@ -361,6 +415,7 @@ internal fun labelOf(value: Enum<*>): Int =
         AngelTypeface.POSTER -> R.string.angel_typeface_poster
         AngelTypeface.PIXEL -> R.string.angel_typeface_pixel
         AngelTypeface.OUTFIT -> R.string.angel_typeface_outfit
+        AngelTypeface.INTER -> R.string.angel_typeface_inter
         LabelWeight.REGULAR -> R.string.label_weight_regular
         LabelWeight.MEDIUM -> R.string.label_weight_medium
         LabelWeight.BOLD -> R.string.label_weight_bold
@@ -384,6 +439,14 @@ internal fun labelOf(value: Enum<*>): Int =
         TilePalette.ACCENT -> R.string.tile_palette_accent
         TilePalette.COLORFUL -> R.string.tile_palette_colorful
         TilePalette.HARMONY -> R.string.tile_palette_harmony
+        TilePalette.SIGNAL -> R.string.tile_palette_signal
+        ControlLayout.STACK -> R.string.control_layout_stack
+        ControlLayout.GRID -> R.string.control_layout_grid
+        LinkSize.SMALL -> R.string.link_size_small
+        LinkSize.PILLS -> R.string.link_size_pills
+        LinkSize.LARGE -> R.string.link_size_large
+        SwitchForm.FRAME -> R.string.switch_form_frame
+        SwitchForm.PILL -> R.string.switch_form_pill
         SliderLayout.PILLARS -> R.string.slider_layout_pillars
         SliderLayout.BARS -> R.string.slider_layout_bars
         SliderShape.ARCH -> R.string.slider_shape_arch
@@ -395,6 +458,7 @@ internal fun labelOf(value: Enum<*>): Int =
         LockInk.NAPLES -> R.string.lock_ink_naples
         LockInk.LISA -> R.string.lock_ink_lisa
         LockInk.SANGUINE -> R.string.lock_ink_sanguine
+        LockInk.WHITE -> R.string.lock_ink_white
         MediaPigment.COVER -> R.string.media_pigment_cover
         MediaPigment.ACCENT -> R.string.media_pigment_accent
         ConnectionLayout.PLAQUES -> R.string.connection_layout_plaques

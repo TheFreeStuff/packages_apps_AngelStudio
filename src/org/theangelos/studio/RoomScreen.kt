@@ -49,6 +49,7 @@ import org.theangelos.ui.settings.AngelOptions
 import org.theangelos.ui.settings.AngelStyle
 import org.theangelos.ui.settings.AngelTypeface
 import org.theangelos.ui.settings.Pigment
+import org.theangelos.ui.theme.AngelPigments
 import org.theangelos.ui.theme.AngelTheme
 import org.theangelos.ui.theme.accentColor
 import org.theangelos.ui.theme.fontFamily
@@ -114,8 +115,15 @@ internal fun OptionEditor(option: AngelOption<*>, style: AngelStyle, save: (Ange
                 }
             is AngelOption.Range -> RangeEditor(title, option, style, save)
             is AngelOption.Choice<*> ->
-                if (option == AngelOptions.Accent) PigmentEditor(title, style, save)
-                else ChoiceEditor(title, option, style, save)
+                when (option) {
+                    AngelOptions.Accent -> PigmentEditor(title, style, save)
+                    AngelOptions.InkBrightness ->
+                        InkEditor(title, AngelOptions.InkBrightness, AngelPigments.Naples, style, save)
+                    AngelOptions.InkVolume ->
+                        InkEditor(title, AngelOptions.InkVolume, AngelPigments.Sanguine, style, save)
+                    else -> ChoiceEditor(title, option, style, save)
+                }
+            is AngelOption.Book -> TileTouchEditor(title, style, save)
             is AngelOption.Order<*> -> OrderEditor(title, option, style, save)
         }
         noteOf(option)?.let {
@@ -125,7 +133,7 @@ internal fun OptionEditor(option: AngelOption<*>, style: AngelStyle, save: (Ange
 }
 
 @Composable
-private fun OptionTitle(text: String, modifier: Modifier = Modifier) {
+internal fun OptionTitle(text: String, modifier: Modifier = Modifier) {
     AngelText(text, modifier, size = 17.sp, weight = FontWeight.Medium)
 }
 
