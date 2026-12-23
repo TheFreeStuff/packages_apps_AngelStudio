@@ -46,10 +46,10 @@ import org.theangelos.ui.settings.AngelOptions
 import org.theangelos.ui.settings.ConnectionLayout
 import org.theangelos.ui.settings.SliderLayout
 import org.theangelos.ui.settings.SliderShape
-import org.theangelos.ui.settings.TilePalette
 import org.theangelos.ui.shape.toShape
 import org.theangelos.ui.theme.AngelPigments
 import org.theangelos.ui.theme.AngelTheme
+import org.theangelos.ui.theme.controlPigment
 
 /** A working control centre over a painting, with the blur and the veil the shade will have. */
 @Composable
@@ -116,7 +116,6 @@ private fun RowScope.Sliders(gap: Arrangement.HorizontalOrVertical) {
     var light by remember { mutableFloatStateOf(0.7f) }
     var sound by remember { mutableFloatStateOf(0.4f) }
     val style = AngelTheme.style
-    val colorful = style[AngelOptions.TileColors] == TilePalette.COLORFUL
     val shape = sliderShape()
     Row(Modifier.weight(1f).fillMaxHeight(), gap) {
         val slot = Modifier.weight(1f).fillMaxHeight()
@@ -128,7 +127,7 @@ private fun RowScope.Sliders(gap: Arrangement.HorizontalOrVertical) {
             stringResource(R.string.preview_light),
             shape,
             slot,
-            if (colorful) AngelPigments.Naples else AngelTheme.colors.accent,
+            controlPigment(AngelPigments.Naples),
         ) {}
         if (style[AngelOptions.ControlVolume]) {
             AngelPillar(
@@ -139,7 +138,7 @@ private fun RowScope.Sliders(gap: Arrangement.HorizontalOrVertical) {
                 stringResource(R.string.preview_sound),
                 shape,
                 slot,
-                if (colorful) AngelPigments.Sanguine else AngelTheme.colors.accent,
+                controlPigment(AngelPigments.Sanguine),
             ) {}
         }
     }
@@ -211,10 +210,8 @@ private fun previewIcon(index: Int): AngelIcon = { tint, modifier ->
 @Composable
 internal fun Miniature(modifier: Modifier = Modifier) {
     val style = AngelTheme.style
-    val colorful = style[AngelOptions.TileColors] == TilePalette.COLORFUL
     val gap = Arrangement.spacedBy(5.dp)
-    val accent = AngelTheme.colors.accent
-    fun color(index: Int): Color = if (colorful) AngelPigments.pick(index) else accent
+    @Composable fun color(index: Int): Color = controlPigment(AngelPigments.pick(index))
     val tile = style[AngelOptions.TileForm].toShape(style[AngelOptions.Corners])
 
     Column(modifier, gap) {

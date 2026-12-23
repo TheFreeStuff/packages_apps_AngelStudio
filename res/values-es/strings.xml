@@ -50,7 +50,16 @@
     <string name="easel_4">¿Arreglar lo feo? Soy pintor, no cirujano.</string>
     <string name="easel_dry">Listo. Puedes aplaudir.</string>
     <string name="easel_hang">Colgar como fondo</string>
-    <string name="easel_save">Guardar una copia en mis fotos</string>
+    <string name="easel_mix">Pintar el sistema con sus colores</string>
+    <string name="easel_dab">Color %1$d del cuadro</string>
+    <string name="easel_depth">Reloj detrás de algo</string>
+    <string name="easel_depth_ready">Reloj detrás: listo</string>
+    <string name="easel_trace">Rodea la figura con el dedo. De los bordes me encargo yo.</string>
+    <string name="easel_traced">¿Es eso? He visto tijeras peores.</string>
+    <string name="easel_missed">Ahí dentro no hay nada. Rodéala entera.</string>
+    <string name="easel_accept">Eso es</string>
+    <string name="easel_again">Ninguna</string>
+    <string name="easel_save">Guardar copia</string>
     <string name="easel_saved">Guardado en Pictures, Angel Studio</string>
     <string name="easel_unreadable">No se puede abrir esa foto</string>
     <string name="brush_broad">Brocha</string>
@@ -187,6 +196,8 @@
     <string name="option_lock_color">Pintura del reloj</string>
     <string name="option_lock_big">Reloj grande</string>
     <string name="note_lock_big">Se encoge igualmente cuando hay notificaciones.</string>
+    <string name="option_lock_depth">Reloj detrás de la figura</string>
+    <string name="note_lock_depth">Con los cuadros de La Lisa.</string>
     <string name="option_lock_media">Reproductor de música</string>
     <string name="option_charge_scene">Pintar al crítico al cargar</string>
     <string name="note_charge_scene">Su hornacina se llena hasta el nivel de la batería. Desactivado, sale la onda de Android.</string>
@@ -299,6 +310,7 @@
     <string name="tile_idle_bare">Desnudos</string>
     <string name="tile_palette_accent">Solo el acento</string>
     <string name="tile_palette_colorful">Uno para cada uno</string>
+    <string name="tile_palette_harmony">En armonía</string>
     <string name="slider_layout_pillars">Verticales</string>
     <string name="slider_layout_bars">Horizontales</string>
     <string name="slider_shape_arch">Hornacina</string>

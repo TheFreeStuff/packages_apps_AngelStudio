@@ -50,7 +50,16 @@
     <string name="easel_4">Fix the ugly parts? I am a painter, not a surgeon.</string>
     <string name="easel_dry">Done. You may applaud.</string>
     <string name="easel_hang">Hang it as wallpaper</string>
-    <string name="easel_save">Keep a copy with my photos</string>
+    <string name="easel_mix">Paint the system with its colors</string>
+    <string name="easel_dab">Color %1$d of the painting</string>
+    <string name="easel_depth">Clock behind something</string>
+    <string name="easel_depth_ready">Clock behind: ready</string>
+    <string name="easel_trace">Go around the figure with your finger. I will take care of the edges.</string>
+    <string name="easel_traced">Is that it? I have seen worse scissors.</string>
+    <string name="easel_missed">There is nothing inside. Go all the way around it.</string>
+    <string name="easel_accept">That is it</string>
+    <string name="easel_again">None</string>
+    <string name="easel_save">Keep a copy</string>
     <string name="easel_saved">Saved in Pictures, Angel Studio</string>
     <string name="easel_unreadable">That photo cannot be opened</string>
     <string name="brush_broad">Broad brush</string>
@@ -187,6 +196,8 @@
     <string name="option_lock_color">Paint of the clock</string>
     <string name="option_lock_big">Large clock</string>
     <string name="note_lock_big">It still shrinks when there are notifications.</string>
+    <string name="option_lock_depth">Clock behind the figure</string>
+    <string name="note_lock_depth">With the paintings of La Lisa.</string>
     <string name="option_lock_media">Music player</string>
     <string name="option_charge_scene">Paint the critic when charging</string>
     <string name="note_charge_scene">His niche fills up to the level of the battery. Off, you get the ripple of Android.</string>
@@ -299,6 +310,7 @@
     <string name="tile_idle_bare">Bare</string>
     <string name="tile_palette_accent">Only the accent</string>
     <string name="tile_palette_colorful">One each</string>
+    <string name="tile_palette_harmony">In harmony</string>
     <string name="slider_layout_pillars">Vertical</string>
     <string name="slider_layout_bars">Horizontal</string>
     <string name="slider_shape_arch">Niche</string>

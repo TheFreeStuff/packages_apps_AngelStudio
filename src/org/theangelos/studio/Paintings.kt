@@ -58,7 +58,7 @@ import org.theangelos.ui.material.rememberAngelPaint
 import org.theangelos.ui.theme.AngelTheme
 
 /** The wallpapers painted for the system by vendor/angel/art. */
-private enum class Painting(file: String, @StringRes val title: Int) {
+private enum class Painting(private val picture: String, @StringRes val title: Int) {
     LISA("angel_lisa", R.string.painting_lisa),
     LISA_DUSK("angel_lisa_dusk", R.string.painting_lisa_dusk),
     VALLEY("angel_valley", R.string.painting_valley),
@@ -66,7 +66,7 @@ private enum class Painting(file: String, @StringRes val title: Int) {
     HARBOUR("angel_harbour", R.string.painting_harbour),
     MORNING("angel_morning", R.string.painting_morning);
 
-    val file = File("/product/media/angel/wallpapers/$file.webp")
+    val file = File("/product/media/angel/wallpapers/$picture.webp")
 
     fun thumbnail(): ImageBitmap? {
         val options = BitmapFactory.Options().apply { inSampleSize = 4 }
@@ -77,8 +77,12 @@ private enum class Painting(file: String, @StringRes val title: Int) {
     fun hang(context: Context): Boolean =
         try {
             val manager = context.getSystemService(WallpaperManager::class.java)
-            file.inputStream().use { manager?.setStream(it) }
-            manager != null
+            val id = file.inputStream().use { manager?.setStream(it, null, true) ?: 0 }
+            // SystemUI cuts the clock around the figure while this is the wallpaper.
+            if (id != 0) {
+                Figure.note(context, id, picture)
+            }
+            id != 0
         } catch (e: IOException) {
             Log.e("AngelStudio", "Could not hang $file", e)
             false

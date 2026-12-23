@@ -14,11 +14,16 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.math.abs
 import org.json.JSONArray
 import org.json.JSONException
+import org.theangelos.ui.settings.AngelOptions
 import org.theangelos.ui.settings.AngelSettings
 import org.theangelos.ui.settings.AngelStyle
 import org.theangelos.ui.settings.AngelStyles
+import org.theangelos.ui.settings.Ground
+import org.theangelos.ui.settings.Pigment
+import org.theangelos.ui.settings.TilePalette
 
 /** Stores styles, has them forged, and remembers the looks the user kept. */
 internal class StudioModel(context: Context) {
@@ -44,11 +49,28 @@ internal class StudioModel(context: Context) {
         save(style)
     }
 
+    fun improvise() = attempt { it.shuffled() }
+
+    /** Dresses the system with a color taken from a painting. */
+    fun mix(mix: Mix) = attempt { style ->
+        val ground =
+            Ground.entries.filter { it.toneSaturation > 0 }.minBy {
+                val distance = abs(it.toneHue - mix.hue)
+                minOf(distance, 360 - distance)
+            }
+        style
+            .with(AngelOptions.Accent, Pigment.CUSTOM)
+            .with(AngelOptions.Hue, mix.hue)
+            .with(AngelOptions.Saturation, mix.saturation)
+            .with(AngelOptions.GroundTone, ground)
+            .with(AngelOptions.TileColors, TilePalette.HARMONY)
+    }
+
     /** Several in a row still leave a way back to the look the user had before the first. */
-    fun improvise() {
+    private fun attempt(change: (AngelStyle) -> AngelStyle) {
         val style = AngelStyles.current(context)
         if (style != read(KEY_IMPROVISED)) remember(style)
-        val next = style.shuffled()
+        val next = change(style)
         preferences.edit { putString(KEY_IMPROVISED, next.toJson()) }
         save(next)
     }

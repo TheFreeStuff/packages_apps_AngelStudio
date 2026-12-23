@@ -10,6 +10,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import androidx.annotation.StringRes
+import androidx.core.graphics.ColorUtils
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -24,6 +25,9 @@ internal enum class Brush(@StringRes val title: Int, vararg val radii: Float) {
     ROUND(R.string.brush_round, 12f, 6f, 3f),
     FINE(R.string.brush_fine, 10f, 5f, 2.5f, 1.3f),
 }
+
+/** A color as the Studio mixes them: a hue in degrees and a saturation from 0 to 100. */
+internal data class Mix(val hue: Int, val saturation: Int)
 
 /**
  * Paints a picture stroke by stroke, the way Hertzmann described in 1998: a coat with a wide brush,
@@ -49,6 +53,9 @@ internal class PhotoPainter(photo: Bitmap, private val brush: Brush) {
         }
     private val path = Path()
     private val points = FloatArray(2 * MAX_POINTS)
+
+    /** The colors that stand out in the picture, the strongest first. None if it is all gray. */
+    fun pigments(): List<Mix> = sketch.pigments()
 
     /** @param step called often, from the same thread. It may throw to stop the work. */
     fun paint(step: () -> Unit) {
@@ -251,47 +258,51 @@ internal class PhotoPainter(photo: Bitmap, private val brush: Brush) {
                 abs(planes[1][index] - other.planes[1][otherIndex]) +
                 abs(planes[2][index] - other.planes[2][otherIndex])
 
+        fun pigments(): List<Mix> {
+            // How much color there is in each slice of the wheel, and how pure it is.
+            val amount = FloatArray(SLICES)
+            val purity = FloatArray(SLICES)
+            val hsl = FloatArray(3)
+            for (i in planes[0].indices) {
+                ColorUtils.RGBToHSL(
+                    planes[0][i].toInt(),
+                    planes[1][i].toInt(),
+                    planes[2][i].toInt(),
+                    hsl,
+                )
+                val chroma = (1 - abs(2 * hsl[2] - 1)) * hsl[1]
+                if (chroma < GRAY) continue
+                val slice = (hsl[0] / 360f * SLICES).toInt() % SLICES
+                amount[slice] += chroma
+                purity[slice] += chroma * hsl[1]
+            }
+            val enough = amount.sum() * 0.015f
+            val found = mutableListOf<Int>()
+            for (slice in amount.indices.sortedByDescending { amount[it] }) {
+                if (found.size == MAX_PIGMENTS || amount[slice] <= enough) break
+                val apart = found.all {
+                    val distance = abs(it - slice)
+                    minOf(distance, SLICES - distance) >= APART
+                }
+                if (apart) found += slice
+            }
+            return found.map {
+                val saturation = (purity[it] / amount[it] * 100).roundToInt()
+                Mix(((it + 0.5f) * 360 / SLICES).toInt(), saturation.coerceIn(25, 70))
+            }
+        }
+
         fun luminance() =
             FloatArray(width * height) {
                 planes[0][it] * 0.30f + planes[1][it] * 0.59f + planes[2][it] * 0.11f
             }
 
-        fun blurred(radius: Int): Layer {
-            val result = Layer(width, height)
-            val between = FloatArray(width * height)
-            for (plane in 0..2) {
-                val out = result.planes[plane]
-                planes[plane].copyInto(out)
-                repeat(2) {
-                    slide(out, between, height, width, 1, width, radius)
-                    slide(between, out, width, height, width, 1, radius)
+        fun blurred(radius: Int) =
+            Layer(width, height).also { result ->
+                for (plane in 0..2) {
+                    planes[plane].softened(width, height, radius).copyInto(result.planes[plane])
                 }
             }
-            return result
-        }
-
-        /** A moving average over each of [lines] lines of [length] pixels. */
-        private fun slide(
-            from: FloatArray,
-            to: FloatArray,
-            lines: Int,
-            length: Int,
-            next: Int,
-            nextLine: Int,
-            radius: Int,
-        ) {
-            val span = 2 * radius + 1
-            for (line in 0 until lines) {
-                val base = line * nextLine
-                fun at(i: Int) = from[base + i.coerceIn(0, length - 1) * next]
-                var sum = 0f
-                for (i in -radius..radius) sum += at(i)
-                for (i in 0 until length) {
-                    to[base + i * next] = sum / span
-                    sum += at(i + radius + 1) - at(i - radius)
-                }
-            }
-        }
     }
 
     private companion object {
@@ -299,5 +310,9 @@ internal class PhotoPainter(photo: Bitmap, private val brush: Brush) {
         const val MAX_POINTS = 8
         const val TOLERANCE = 26f
         const val FLAT = 0.5f
+        const val GRAY = 0.03f
+        const val SLICES = 36
+        const val APART = 3
+        const val MAX_PIGMENTS = 5
     }
 }

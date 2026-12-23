@@ -130,6 +130,7 @@ internal enum class Room(
             AngelOptions.LockFont,
             AngelOptions.LockColor,
             AngelOptions.LockBig,
+            AngelOptions.LockDepth,
             AngelOptions.LockMedia,
             AngelOptions.ChargeScene,
         ),
@@ -251,6 +252,7 @@ internal fun titleOf(option: AngelOption<*>): Int =
         AngelOptions.LockFont -> R.string.option_lock_font
         AngelOptions.LockColor -> R.string.option_lock_color
         AngelOptions.LockBig -> R.string.option_lock_big
+        AngelOptions.LockDepth -> R.string.option_lock_depth
         AngelOptions.LockMedia -> R.string.option_lock_media
         AngelOptions.ChargeScene -> R.string.option_charge_scene
         AngelOptions.Corners -> R.string.option_corners
@@ -308,6 +310,7 @@ internal fun noteOf(option: AngelOption<*>): Int? =
         AngelOptions.ControlMargin -> R.string.note_control_margin
         AngelOptions.SystemFont -> R.string.note_system_font
         AngelOptions.LockBig -> R.string.note_lock_big
+        AngelOptions.LockDepth -> R.string.note_lock_depth
         AngelOptions.ChargeScene -> R.string.note_charge_scene
         AngelOptions.Icons -> R.string.note_icons
         AngelOptions.IconOil -> R.string.note_icon_oil
@@ -377,6 +380,7 @@ internal fun labelOf(value: Enum<*>): Int =
         TileIdle.BARE -> R.string.tile_idle_bare
         TilePalette.ACCENT -> R.string.tile_palette_accent
         TilePalette.COLORFUL -> R.string.tile_palette_colorful
+        TilePalette.HARMONY -> R.string.tile_palette_harmony
         SliderLayout.PILLARS -> R.string.slider_layout_pillars
         SliderLayout.BARS -> R.string.slider_layout_bars
         SliderShape.ARCH -> R.string.slider_shape_arch
