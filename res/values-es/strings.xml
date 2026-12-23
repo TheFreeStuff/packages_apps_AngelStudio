@@ -55,6 +55,11 @@
     <string name="portrait_7">Mi turno acabó hace una hora.</string>
     <string name="portrait_8">Si oyes risas, es el vecino. Ignóralo.</string>
     <string name="portrait_9">Sigues aquí. Yo también. Qué pena para los dos.</string>
+    <string name="exhibition">Exposición</string>
+    <string name="exhibition_summary">Despierta cada día con un aspecto distinto.</string>
+    <string name="exhibition_permanent">Permanente</string>
+    <string name="exhibition_gallery">Galería</string>
+    <string name="exhibition_improvised">Improvisada</string>
     <string name="widget_description">La hora, y lo que opina de ella Calamardo Lisa</string>
     <string name="widget_date">EEEE, d \'de\' MMMM</string>
     <string name="widget_night_0">A estas horas solo estamos despiertos los artistas. Y tú.</string>

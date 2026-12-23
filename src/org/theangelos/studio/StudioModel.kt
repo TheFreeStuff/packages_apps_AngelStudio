@@ -95,6 +95,9 @@ internal class StudioModel(context: Context) {
             }
         }
 
+        /** Runs [action] once every look saved so far has been applied. */
+        fun afterForging(action: () -> Unit) = executor.execute(action)
+
         private fun stamp(context: Context, style: AngelStyle): String {
             val updated =
                 context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode

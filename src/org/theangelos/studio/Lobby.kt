@@ -101,6 +101,8 @@ internal fun Lobby(model: StudioModel, onEnter: (Room) -> Unit) {
         PaintingRow()
         Title(stringResource(R.string.rooms), Modifier.padding(start = 20.dp, top = 26.dp))
         for (room in Room.entries) RoomRow(room, style, onEnter)
+        Title(stringResource(R.string.exhibition), Modifier.padding(start = 20.dp, top = 26.dp))
+        ExhibitionPicker()
         Title(stringResource(R.string.workbench), Modifier.padding(start = 20.dp, top = 26.dp))
         Workbench(model, style)
     }
@@ -257,6 +259,35 @@ private fun RoomRow(room: Room, style: AngelStyle, onEnter: (Room) -> Unit) {
                 color = AngelTheme.colors.textSecondary,
                 size = 14.sp,
             )
+        }
+    }
+}
+
+@Composable
+private fun ExhibitionPicker() {
+    val context = LocalContext.current
+    var current by remember { mutableStateOf(Exhibition.current(context)) }
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+        Arrangement.spacedBy(10.dp),
+    ) {
+        AngelText(
+            stringResource(R.string.exhibition_summary),
+            color = AngelTheme.colors.textSecondary,
+            size = 14.sp,
+        )
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
+            for (exhibition in Exhibition.entries) {
+                AngelChoice(
+                    stringResource(exhibition.title),
+                    exhibition == current,
+                    {
+                        Exhibition.choose(context, exhibition)
+                        current = exhibition
+                    },
+                    Modifier.weight(1f),
+                )
+            }
         }
     }
 }

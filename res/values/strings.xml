@@ -55,6 +55,11 @@
     <string name="portrait_7">My shift ended an hour ago.</string>
     <string name="portrait_8">If you hear laughing, it is the neighbour. Ignore him.</string>
     <string name="portrait_9">You are still here. So am I. What a pity for both of us.</string>
+    <string name="exhibition">Exhibition</string>
+    <string name="exhibition_summary">Wake up to a different look every day.</string>
+    <string name="exhibition_permanent">Permanent</string>
+    <string name="exhibition_gallery">Gallery</string>
+    <string name="exhibition_improvised">Improvised</string>
     <string name="widget_description">The time, and what Calamardo Lisa thinks of it</string>
     <string name="widget_date">EEEE, MMMM d</string>
     <string name="widget_night_0">At this hour only artists are awake. And you.</string>
