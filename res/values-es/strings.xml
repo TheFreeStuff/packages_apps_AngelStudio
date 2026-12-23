@@ -387,7 +387,7 @@
     <string name="ios_lock_summary">Reloj y música</string>
     <string name="ios_option_lock_font">Tipografía del reloj</string>
     <string name="ios_option_lock_color">Color del reloj</string>
-    <string name="ios_option_lock_big">Reloj grande</string>
+    <string name="ios_option_lock_height">Altura del reloj</string>
     <string name="ios_option_lock_media">Reproductor de música</string>
     <string name="ios_home">Pantalla de inicio</string>
     <string name="ios_home_summary">Iconos, nombres, biblioteca y carpetas</string>

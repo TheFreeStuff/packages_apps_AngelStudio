@@ -158,7 +158,7 @@ IOS_ROOMS = [
     ("LOCK", "lock", "Graphite", False, ("Lock Screen", "Pantalla bloqueada"), ("Clock and music", "Reloj y música"), [
         ("LockFont", ("Font of the clock", "Tipografía del reloj"), None),
         ("LockColor", ("Color of the clock", "Color del reloj"), None),
-        ("LockBig", ("Large clock", "Reloj grande"), None),
+        ("LockHeight", ("Height of the clock", "Altura del reloj"), None),
         ("LockMedia", ("Music player", "Reproductor de música"), None),
     ]),
     ("HOME", "home", "Indigo", False, ("Home Screen", "Pantalla de inicio"), ("Icons, names, App Library and folders", "Iconos, nombres, biblioteca y carpetas"), [

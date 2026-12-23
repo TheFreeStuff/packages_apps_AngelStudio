@@ -297,7 +297,7 @@ internal enum class IosRoom(
         listOf(
             AngelOptions.LockFont,
             AngelOptions.LockColor,
-            AngelOptions.LockBig,
+            AngelOptions.LockHeight,
             AngelOptions.LockMedia,
         ),
     ),
@@ -389,7 +389,7 @@ internal fun iosTitleOf(option: AngelOption<*>): Int =
         AngelOptions.Weight -> R.string.ios_option_weight
         AngelOptions.LockFont -> R.string.ios_option_lock_font
         AngelOptions.LockColor -> R.string.ios_option_lock_color
-        AngelOptions.LockBig -> R.string.ios_option_lock_big
+        AngelOptions.LockHeight -> R.string.ios_option_lock_height
         AngelOptions.LockMedia -> R.string.ios_option_lock_media
         AngelOptions.Icons -> R.string.ios_option_icons
         AngelOptions.HomeIcons -> R.string.ios_option_home_icons

@@ -387,7 +387,7 @@
     <string name="ios_lock_summary">Clock and music</string>
     <string name="ios_option_lock_font">Font of the clock</string>
     <string name="ios_option_lock_color">Color of the clock</string>
-    <string name="ios_option_lock_big">Large clock</string>
+    <string name="ios_option_lock_height">Height of the clock</string>
     <string name="ios_option_lock_media">Music player</string>
     <string name="ios_home">Home Screen</string>
     <string name="ios_home_summary">Icons, names, App Library and folders</string>
