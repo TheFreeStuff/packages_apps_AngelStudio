@@ -7,7 +7,11 @@ package org.theangelos.studio
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Intent
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -348,6 +352,20 @@ private fun Workbench(model: StudioModel, style: AngelStyle) {
                 } else {
                     Toast.makeText(context, R.string.bench_invalid, Toast.LENGTH_SHORT).show()
                 }
+            }
+        }
+        val picker =
+            rememberLauncherForActivityResult(PickVisualMedia()) { picture ->
+                if (picture != null) {
+                    context.startActivity(Intent(context, PlateActivity::class.java).setData(picture))
+                }
+            }
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
+            Tool(R.string.bench_plate, Modifier.weight(1f)) {
+                context.startActivity(Intent(context, PlateActivity::class.java))
+            }
+            Tool(R.string.bench_read, Modifier.weight(1f)) {
+                picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
             }
         }
         AngelText(

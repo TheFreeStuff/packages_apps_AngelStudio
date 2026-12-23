@@ -6,6 +6,10 @@ Personalization app of The Angel OS, with an entry on the first page of Settings
 
 The easel (`EaselActivity`) paints a photo of the user stroke by stroke, following [Hertzmann's algorithm](https://dl.acm.org/doi/10.1145/280814.280951), and offers its colors to the rest of the system. The user can also go around a figure in it: `Figure.kt` finds the real edge near the line, and SystemUI places the clock of the lock screen behind it.
 
+A look can be signed and sent as a picture (`PlateActivity.kt`). It carries the look in a QR code, which Angel Studio recognizes when the picture is shared back with it. `PlateCode.kt` describes the format.
+
+`LivingPainting.kt` is a live wallpaper: La Lisa follows the finger with its eyes. It only draws while something moves.
+
 Names and descriptions come from `tools/catalogue.py`, which writes the strings and `StudioCatalogue.kt` and checks that no option is missing.
 
 Part of **The Angel OS**, a custom ROM based on LineageOS 24 (Android 17).

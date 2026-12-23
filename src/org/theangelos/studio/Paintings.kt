@@ -8,7 +8,9 @@ package org.theangelos.studio
 import android.app.WallpaperManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -58,9 +60,16 @@ import org.theangelos.ui.material.rememberAngelPaint
 import org.theangelos.ui.theme.AngelTheme
 
 /** The wallpapers painted for the system by vendor/angel/art. */
-private enum class Painting(private val picture: String, @StringRes val title: Int) {
+private enum class Painting(
+    private val picture: String,
+    @StringRes val title: Int,
+    /** Set if its eyes move. */
+    private val sitter: Sitter? = null,
+) {
     LISA("angel_lisa", R.string.painting_lisa),
+    LISA_WATCHING("angel_lisa", R.string.painting_lisa_watching, Sitter.LISA),
     LISA_DUSK("angel_lisa_dusk", R.string.painting_lisa_dusk),
+    LISA_DUSK_WATCHING("angel_lisa_dusk", R.string.painting_lisa_dusk_watching, Sitter.LISA_DUSK),
     VALLEY("angel_valley", R.string.painting_valley),
     DUSK("angel_dusk", R.string.painting_dusk),
     HARBOUR("angel_harbour", R.string.painting_harbour),
@@ -68,14 +77,24 @@ private enum class Painting(private val picture: String, @StringRes val title: I
 
     val file = File("/product/media/angel/wallpapers/$picture.webp")
 
-    fun thumbnail(): ImageBitmap? {
+    fun thumbnail(context: Context): ImageBitmap? {
+        if (sitter != null) {
+            // Caught looking away, to tell it from the still one.
+            val living = sitter.load(context, Bitmap.Config.ARGB_8888) ?: return null
+            living.gazeX = -0.9f
+            living.gazeY = -0.4f
+            val small = Bitmap.createBitmap(270, 600, Bitmap.Config.ARGB_8888)
+            living.draw(Canvas(small), 270f, 600f)
+            return small.asImageBitmap()
+        }
         val options = BitmapFactory.Options().apply { inSampleSize = 4 }
         return BitmapFactory.decodeFile(file.path, options)?.asImageBitmap()
     }
 
     /** Hangs it on the home and lock screens. Returns whether it worked. */
-    fun hang(context: Context): Boolean =
-        try {
+    fun hang(context: Context): Boolean {
+        if (sitter != null) return Sitter.hang(context, sitter)
+        return try {
             val manager = context.getSystemService(WallpaperManager::class.java)
             val id = file.inputStream().use { manager?.setStream(it, null, true) ?: 0 }
             // SystemUI cuts the clock around the figure while this is the wallpaper.
@@ -87,6 +106,7 @@ private enum class Painting(private val picture: String, @StringRes val title: I
             Log.e("AngelStudio", "Could not hang $file", e)
             false
         }
+    }
 }
 
 @Composable
@@ -103,7 +123,7 @@ internal fun PaintingRow() {
         items(paintings) { painting ->
             val picture by
                 produceState<ImageBitmap?>(null, painting) {
-                    value = withContext(Dispatchers.IO) { painting.thumbnail() }
+                    value = withContext(Dispatchers.IO) { painting.thumbnail(context) }
                 }
             Column(
                 Modifier.width(112.dp).clickable(null, null, role = Role.Button) {

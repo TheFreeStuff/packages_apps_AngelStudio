@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER_COMPONENT" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="lineageos.permission.WRITE_SETTINGS" />
@@ -162,6 +163,22 @@
             android:readPermission="android.permission.READ_WALLPAPER_INTERNAL"
             android:writePermission="android.permission.READ_WALLPAPER_INTERNAL" />
 
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="org.theangelos.studio.plates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/plates" />
+        </provider>
+
+        <activity
+            android:name=".PlateActivity"
+            android:configChanges="assetsPaths|colorMode|density|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|layoutDirection|locale|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:exported="false"
+            android:label="@string/plate_title" />
+
         <activity
             android:name=".EaselActivity"
             android:configChanges="assetsPaths|colorMode|density|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|layoutDirection|locale|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
@@ -191,6 +208,20 @@
             android:name=".ExhibitionService"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <service
+            android:name=".LivingWallpaper"
+            android:directBootAware="true"
+            android:exported="true"
+            android:label="@string/painting_lisa_watching"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/living" />
+        </service>
 
         <service
             android:name=".ImproviseTile"

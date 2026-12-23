@@ -123,8 +123,19 @@ private fun Easel(photo: Uri, onFinished: () -> Unit) {
     var missed by remember { mutableStateOf(false) }
     val remark = remember(brush) { remarks.random() }
 
+    var checked by remember { mutableStateOf(false) }
     LaunchedEffect(photo, brush) {
         dry = false
+        if (!checked) {
+            // It may be a look that someone sent, which is not to be painted over.
+            if (withContext(Dispatchers.Default) { PlateCode.find(context, photo) } != null) {
+                val plate = Intent(context, PlateActivity::class.java).setData(photo)
+                context.startActivity(plate.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                onFinished()
+                return@LaunchedEffect
+            }
+            checked = true
+        }
         val worked =
             withContext(Dispatchers.Default) {
                 val source = open(context, photo) ?: return@withContext false
@@ -235,7 +246,7 @@ private fun Easel(photo: Uri, onFinished: () -> Unit) {
                     AngelChoice(
                         stringResource(R.string.easel_save),
                         false,
-                        { use(R.string.easel_saved, ::save) },
+                        { use(R.string.easel_saved) { at, work -> save(at, work, "oil") } },
                         Modifier.weight(1f),
                     )
                 }
@@ -432,11 +443,11 @@ private fun hang(context: Context, painting: Bitmap, figure: Bitmap?): Boolean =
         false
     }
 
-private fun save(context: Context, painting: Bitmap): Boolean {
+internal fun save(context: Context, painting: Bitmap, name: String): Boolean {
     val resolver = context.contentResolver
     val row =
         ContentValues().apply {
-            put(MediaStore.Images.Media.DISPLAY_NAME, "oil_${System.currentTimeMillis()}.jpg")
+            put(MediaStore.Images.Media.DISPLAY_NAME, "${name}_${System.currentTimeMillis()}.jpg")
             put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
             put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Angel Studio")
             put(MediaStore.Images.Media.IS_PENDING, 1)
