@@ -17,46 +17,69 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import java.io.Serializable
+import org.theangelos.ui.settings.AngelStyles
 import org.theangelos.ui.theme.AngelTheme
+
+/** Where the user is: the themes, one of them, or one of its rooms. */
+private data class Page(val theme: UltraTheme? = null, val room: Enum<*>? = null) : Serializable {
+    val depth
+        get() = if (theme == null) 0 else if (room == null) 1 else 2
+
+    fun up() = if (room != null) Page(theme) else Page()
+}
 
 class StudioActivity : ComponentActivity() {
     /** The room asked for by the entry of Settings the user came from. */
-    private var requested by mutableStateOf<Room?>(null)
+    private var requested by mutableStateOf<Page?>(null)
 
     private val model by lazy { StudioModel(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) requested = roomOf(intent)
+        if (savedInstanceState == null) requested = pageOf(intent)
         setContent {
             AngelTheme {
-                var room by rememberSaveable { mutableStateOf<Room?>(null) }
+                var page by rememberSaveable { mutableStateOf(Page()) }
                 requested?.let {
-                    room = it
+                    page = it
                     requested = null
                 }
-                BackHandler(room != null) { room = null }
+                val worn = UltraTheme.of(AngelTheme.style)
+                LaunchedEffect(worn) {
+                    // A look pasted or received may be of the other theme.
+                    if (page.theme != null && page.theme != worn) page = Page()
+                }
+                BackHandler(page.depth > 0) { page = page.up() }
                 val motion = AngelTheme.motion
                 AnimatedContent(
-                    room,
+                    page,
                     transitionSpec = {
-                        val side = if (targetState == null) -1 else 1
+                        val side = if (targetState.depth < initialState.depth) -1 else 1
                         (slideInHorizontally(motion.settle()) { side * it / 6 } + fadeIn())
                             .togetherWith(
                                 slideOutHorizontally(motion.settle()) { -side * it / 6 } + fadeOut()
                             )
                     },
-                    label = "room",
+                    label = "page",
                 ) { current ->
-                    if (current == null) {
-                        Lobby(model, onEnter = { room = it })
-                    } else {
-                        RoomScreen(current, model, onBack = { room = null })
+                    val back = { page = current.up() }
+                    val enter = { room: Enum<*> -> page = Page(current.theme, room) }
+                    when (val room = current.room) {
+                        is Room -> RoomScreen(room, model, back)
+                        is IosRoom -> IosRoomScreen(room, model, back)
+                        else ->
+                            when (current.theme) {
+                                null -> Hub(model) { page = Page(it) }
+                                UltraTheme.LISA -> Lobby(model, back, enter)
+                                UltraTheme.IOS -> IosHome(model, back, enter)
+                            }
                     }
                 }
             }
@@ -70,17 +93,22 @@ class StudioActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        requested = roomOf(intent)
+        requested = pageOf(intent)
     }
 
-    private fun roomOf(intent: Intent?): Room? =
-        when (intent?.component?.shortClassName) {
-            ".PanelRoom" -> Room.PANEL
-            ".ColorRoom" -> Room.COLOR
-            ".NoticesRoom",
-            ".VolumeRoom" -> Room.NOTICES
-            ".LockRoom" -> Room.LOCK
-            ".BarsRoom" -> Room.BARS
-            else -> null
-        }
+    private fun pageOf(intent: Intent?): Page? {
+        val theme = UltraTheme.of(AngelStyles.current(this))
+        val ios = theme == UltraTheme.IOS
+        val room =
+            when (intent?.component?.shortClassName) {
+                ".PanelRoom" -> if (ios) IosRoom.CONTROL else Room.PANEL
+                ".ColorRoom" -> if (ios) IosRoom.COLOR else Room.COLOR
+                ".NoticesRoom",
+                ".VolumeRoom" -> if (ios) IosRoom.NOTICES else Room.NOTICES
+                ".LockRoom" -> if (ios) IosRoom.LOCK else Room.LOCK
+                ".BarsRoom" -> if (ios) IosRoom.BARS else Room.BARS
+                else -> return null
+            }
+        return Page(theme, room)
+    }
 }

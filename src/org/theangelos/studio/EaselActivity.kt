@@ -449,7 +449,7 @@ internal fun save(context: Context, painting: Bitmap, name: String): Boolean {
         ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, "${name}_${System.currentTimeMillis()}.jpg")
             put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-            put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/UltraTheme")
+            put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Angel Studio")
             put(MediaStore.Images.Media.IS_PENDING, 1)
         }
     val uri =

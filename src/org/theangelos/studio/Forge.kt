@@ -448,6 +448,12 @@ internal object Forge {
             context.getSystemService(ActivityManager::class.java)?.forceStopPackage(LAUNCHER)
         }
 
+        // Another home screen altogether: dock, library, folders, switcher and movements.
+        val ios = if (UltraTheme.of(style) == UltraTheme.IOS) 1 else 0
+        if (Settings.Secure.getInt(resolver, KEY_HOME_IOS, 0) != ios) {
+            Settings.Secure.putInt(resolver, KEY_HOME_IOS, ios)
+        }
+
         // The launcher watches these two and lays itself out again.
         for ((key, option) in
             listOf(KEY_HOME_ICONS to AngelOptions.HomeIcons, KEY_HOME_NAMES to AngelOptions.HomeNames)) {
@@ -548,6 +554,7 @@ internal object Forge {
     }
 
     private const val KEY_ICON_OIL = "angel_icon_oil"
+    private const val KEY_HOME_IOS = "angel_home_ios"
     private const val KEY_HOME_ICONS = "angel_home_icons"
     private const val KEY_HOME_NAMES = "angel_home_names"
     private const val KEY_LOCK_FONT = "angel_lock_font"

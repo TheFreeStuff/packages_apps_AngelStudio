@@ -61,14 +61,15 @@ class ExhibitionService : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         val style = AngelStyles.current(this)
         val model = StudioModel(this)
+        val theme = UltraTheme.of(style)
         when (Exhibition.current(this)) {
             Exhibition.PERMANENT -> return false
             Exhibition.GALLERY ->
-                (model.kept + Work.entries.map { it.style })
-                    .filter { it != style }
+                (model.kept + theme.works.map { it.style })
+                    .filter { it != style && UltraTheme.of(it) == theme }
                     .randomOrNull()
                     ?.let(model::save)
-            Exhibition.IMPROVISED -> model.save(style.shuffled())
+            Exhibition.IMPROVISED -> model.save(theme.shuffle(style))
         }
         // The look is applied on another thread; finish after it.
         StudioModel.afterForging {

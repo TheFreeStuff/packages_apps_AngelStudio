@@ -31,10 +31,8 @@ ROOMS = [
         ("Tier", ("Glass inside apps", "Cristal dentro de las apps"), ("Liquid bends what is behind and uses the most graphics power.", "Líquido deforma lo que tiene detrás y es el que más gráficos consume.")),
     ]),
     ("PANEL", "Lapis", True, ("Control centre", "Centro de control"), ("Layout, plaques, sliders and margins", "Disposición, placas, barras y márgenes"), [
-        ("ControlEnabled", ("UltraTheme control centre", "Centro de control UltraTheme"), ("Turn it off to use the original Android panel.", "Desactívalo para usar el panel original de Android.")),
-        ("Layout", ("Layout", "Disposición"), ("The grid has its own connections module. Hold it to see them all.", "La cuadrícula trae su propio módulo de conexiones. Mantenlo pulsado para verlas todas.")),
-        ("Links", ("Connections in the grid", "Conexiones en la cuadrícula"), None),
-        ("Connections", ("Connections in blocks", "Conexiones en bloques"), None),
+        ("ControlEnabled", ("Angel Studio control centre", "Centro de control Angel Studio"), ("Turn it off to use the original Android panel.", "Desactívalo para usar el panel original de Android.")),
+        ("Connections", ("Connections", "Conexiones"), None),
         ("PlaqueTouch", ("Touching a plaque", "Al tocar una placa"), ("With the list, the icon is still the switch.", "Si abre la lista, el icono sigue siendo el interruptor.")),
         ("ControlHeight", ("Height of plaques and sliders", "Altura de placas y barras"), None),
         ("ControlSliders", ("Direction of the sliders", "Dirección de las barras"), None),
@@ -82,7 +80,6 @@ ROOMS = [
         ("Corners", ("Corner roundness", "Redondez de las esquinas"), None),
         ("DialogCorners", ("Corners of dialogs", "Esquinas de los diálogos"), None),
         ("MenuCorners", ("Buttons and rows in menus", "Botones y filas de los menús"), ("Wi-Fi, Bluetooth, Modes and the rest.", "Wi-Fi, Bluetooth, Modos y los demás.")),
-        ("SwitchStyle", ("Switches", "Interruptores"), None),
         ("SwitchCorners", ("Corners of switches", "Esquinas de los interruptores"), None),
         ("Icons", ("App icons", "Iconos de las apps"), ("The home screen may take a moment to redraw them.", "La pantalla de inicio puede tardar un momento en redibujarlos.")),
         ("IconOil", ("Icons painted in oil", "Iconos pintados al óleo"), ("Every app icon goes through the brush. 0 leaves them as their authors made them.", "Todos los iconos pasan por el pincel. A 0 se quedan como los hicieron sus autores.")),
@@ -131,6 +128,80 @@ ROOMS = [
     ]),
 ]
 
+# The same for the iOS UltraTheme: glyph, color, preview, name, summary, options.
+IOS_ROOMS = [
+    ("GLASS", "glass", "Cyan", True, ("Liquid Glass", "Liquid Glass"), ("Transparency, blur and edges", "Transparencia, desenfoque y bordes"), [
+        ("Opacity", ("Tint of the glass", "Tinte del cristal"), ("Less is clearer. More is easier to read.", "Menos es más transparente. Más se lee mejor.")),
+        ("Blur", ("Blur", "Desenfoque"), ("At 0 it is off, which also saves battery.", "A 0 se apaga y además ahorra batería.")),
+        ("Veil", ("Darken the background", "Oscurecer el fondo"), None),
+        ("Rim", ("Brightness of the edges", "Brillo de los bordes"), None),
+    ]),
+    ("CONTROL", "control", "Graphite", True, ("Control Center", "Centro de control"), ("Connections, controls and gesture", "Conexiones, controles y gesto"), [
+        ("Links", ("Connections", "Conexiones"), ("You can also touch + in Control Center and drag their corner.", "También puedes tocar + en el centro de control y estirar su esquina.")),
+        ("ControlVolume", ("Volume", "Volumen"), None),
+        ("ControlGap", ("Space between controls", "Espacio entre controles"), None),
+        ("BarPulldown", ("Open with one swipe", "Abrir con un gesto"), ("Swipe down from that corner. The other one opens the notifications.", "Desliza hacia abajo desde esa esquina. La otra abre las notificaciones.")),
+        ("Haptics", ("Haptics", "Vibración"), None),
+    ]),
+    ("COLOR", "color", "Blue", True, ("Color", "Color"), ("Accent of the system and the apps", "Acento del sistema y las apps"), [
+        ("Hue", ("Accent color", "Color de acento"), None),
+        ("Saturation", ("Intensity", "Intensidad"), None),
+        ("SystemTint", ("Use it in the apps", "Usarlo en las apps"), ("Apps that follow the system palette take this color.", "Las apps que siguen la paleta del sistema usan este color.")),
+        ("MediaColors", ("Color of the player", "Color del reproductor"), None),
+    ]),
+    ("TEXT", "text", "Blue", True, ("Text", "Texto"), ("Font and weight", "Tipografía y grosor"), [
+        ("SystemFont", ("System font", "Tipografía del sistema"), ("Restart the phone to see it in every app.", "Reinicia el teléfono para verla en todas las apps.")),
+        ("DisplayFont", ("Titles", "Títulos"), None),
+        ("TextFont", ("Text of Control Center", "Texto del centro de control"), None),
+        ("Weight", ("Weight", "Grosor"), None),
+    ]),
+    ("LOCK", "lock", "Graphite", False, ("Lock Screen", "Pantalla bloqueada"), ("Clock and music", "Reloj y música"), [
+        ("LockFont", ("Font of the clock", "Tipografía del reloj"), None),
+        ("LockColor", ("Color of the clock", "Color del reloj"), None),
+        ("LockBig", ("Large clock", "Reloj grande"), None),
+        ("LockMedia", ("Music player", "Reproductor de música"), None),
+    ]),
+    ("HOME", "home", "Indigo", False, ("Home Screen", "Pantalla de inicio"), ("Icons, names, App Library and folders", "Iconos, nombres, biblioteca y carpetas"), [
+        ("Icons", ("Shape of the icons", "Forma de los iconos"), None),
+        ("HomeIcons", ("Size of the icons", "Tamaño de los iconos"), None),
+        ("HomeNames", ("Size of the names", "Tamaño de los nombres"), None),
+        ("HomeBlur", ("Blur behind the apps", "Desenfoque tras las apps"), None),
+        ("HomeMenuBlur", ("Blur behind folders", "Desenfoque tras las carpetas"), None),
+        ("HomeMenuCorners", ("Corners of menus", "Esquinas de los menús"), None),
+        ("HomeDots", ("Page dots", "Puntos de página"), None),
+    ]),
+    ("NOTICES", "notices", "Red", False, ("Notifications and volume", "Notificaciones y volumen"), ("Corners, spacing and size", "Esquinas, separación y tamaño"), [
+        ("NotificationCorners", ("Corners", "Esquinas"), None),
+        ("NotificationGap", ("Spacing", "Separación"), None),
+        ("NotificationOpacity", ("Tint of the glass", "Tinte del cristal"), None),
+        ("NotificationText", ("Text size", "Tamaño del texto"), None),
+        ("MediaCorners", ("Corners of the player", "Esquinas del reproductor"), None),
+        ("VolumeWidth", ("Width of the volume bar", "Ancho de la barra de volumen"), None),
+        ("VolumeHeight", ("Height of the volume bar", "Alto de la barra de volumen"), None),
+        ("VolumeCorners", ("Corners of the volume bar", "Esquinas de la barra de volumen"), None),
+    ]),
+    ("MOTION", "motion", "Green", False, ("Motion", "Movimiento"), ("Speed and bounce", "Velocidad y rebote"), [
+        ("MotionSpeed", ("Speed of Control Center", "Velocidad del centro de control"), None),
+        ("MotionBounce", ("Bounce", "Rebote"), None),
+        ("MotionPress", ("Response to touch", "Respuesta al toque"), None),
+        ("SystemPace", ("Speed of the apps", "Velocidad de las apps"), None),
+    ]),
+    ("BARS", "bars", "Orange", False, ("Status bar and Home bar", "Barra de estado y de inicio"), ("Clock, battery and gesture bar", "Reloj, batería y barra de gestos"), [
+        ("BarClock", ("Position of the clock", "Posición del reloj"), None),
+        ("BarClockSize", ("Size of the clock", "Tamaño del reloj"), None),
+        ("BarIcons", ("Size of the icons", "Tamaño de los iconos"), None),
+        ("BarPercent", ("Battery percentage", "Porcentaje de batería"), None),
+        ("BarBatterySize", ("Size of the battery", "Tamaño de la batería"), None),
+        ("BarInset", ("Side margin", "Margen lateral"), None),
+        ("HandleVisible", ("Home bar", "Barra de inicio"), None),
+        ("HandleWidth", ("Width of the bar", "Ancho de la barra"), None),
+        ("HandleThickness", ("Thickness of the bar", "Grosor de la barra"), None),
+    ]),
+]
+
+# Options that make an UltraTheme what it is. They are not offered in any room.
+FIXED = {"Layout", "SwitchStyle"}
+
 VALUES = {
     "Pigment": [("WALLPAPER", "Wallpaper", "Fondo de pantalla"), ("OCHRE", "Ochre", "Ocre"), ("SANGUINE", "Sanguine", "Sanguina"), ("VERDIGRIS", "Verdigris", "Cardenillo"), ("LAPIS", "Lapis lazuli", "Lapislázuli"), ("MALACHITE", "Malachite", "Malaquita"), ("MADDER", "Madder", "Granza"), ("NAPLES", "Naples yellow", "Amarillo de Nápoles"), ("BONE", "Bone", "Hueso"), ("LISA", "Lisa green", "Verde Lisa"), ("CUSTOM", "Your own mix", "Tu mezcla")],
     "PartInk": [("OWN", "Like the rest", "Como el resto"), ("OCHRE", "Ochre", "Ocre"), ("SANGUINE", "Sanguine", "Sanguina"), ("VERDIGRIS", "Verdigris", "Cardenillo"), ("LAPIS", "Lapis lazuli", "Lapislázuli"), ("MALACHITE", "Malachite", "Malaquita"), ("MADDER", "Madder", "Granza"), ("NAPLES", "Naples yellow", "Amarillo de Nápoles"), ("BONE", "Bone", "Hueso"), ("LISA", "Lisa green", "Verde Lisa"), ("UMBER", "Umber", "Sombra")],
@@ -144,9 +215,7 @@ VALUES = {
     "TileFill": [("OIL", "Oil", "Óleo"), ("SOLID", "Tempera", "Temple"), ("GRADIENT", "Gradient", "Degradado"), ("GLASS", "Glass", "Cristal"), ("OUTLINE", "Line", "Línea")],
     "TileIdle": [("FILLED", "Filled", "Rellenos"), ("RING", "Ring", "Anillo"), ("BARE", "Bare", "Desnudos")],
     "TilePalette": [("ACCENT", "Only the accent", "Solo el acento"), ("COLORFUL", "One each", "Uno para cada uno"), ("HARMONY", "In harmony", "En armonía"), ("SIGNAL", "Bright signals", "Señales vivas")],
-    "ControlLayout": [("STACK", "Blocks", "Bloques"), ("GRID", "Glass grid", "Cuadrícula de cristal")],
     "LinkSize": [("SMALL", "One module", "Un módulo"), ("PILLS", "Pills", "Pastillas"), ("LARGE", "Large", "Grandes")],
-    "SwitchForm": [("FRAME", "Frame", "Marco"), ("PILL", "Pill", "Píldora")],
     "SliderLayout": [("PILLARS", "Vertical", "Verticales"), ("BARS", "Horizontal", "Horizontales")],
     "SliderShape": [("ARCH", "Niche", "Hornacina"), ("CAPSULE", "Capsule", "Cápsula"), ("BLOCK", "Block", "Bloque")],
     "LockInk": [("WALLPAPER", "Wallpaper", "Fondo de pantalla"), ("ACCENT", "The accent", "El acento"), ("CHALK", "Chalk", "Tiza"), ("NAPLES", "Naples yellow", "Amarillo de Nápoles"), ("LISA", "Lisa green", "Verde Lisa"), ("SANGUINE", "Sanguine", "Sanguina"), ("WHITE", "White", "Blanco")],
@@ -164,12 +233,12 @@ STRINGS = [
     ("bench_plate", "Sign a print", "Firmar lámina"),
     ("bench_read", "Read a print", "Leer lámina"),
     ("plate_title", "Signed print", "Lámina firmada"),
-    ("plate_summary", "Whoever opens this picture with UltraTheme can wear your look.", "Quien abra esta imagen con UltraTheme podrá ponerse tu estilo."),
+    ("plate_summary", "Whoever opens this picture with Angel Studio can wear your look.", "Quien abra esta imagen con Angel Studio podrá ponerse tu estilo."),
     ("plate_sign", "Sign here, artist", "Firma aquí, artista"),
     ("plate_send", "Send", "Enviar"),
     ("plate_by", "A work by %1$s", "Obra de %1$s"),
     ("plate_anonymous", "Anonymous, prudently", "Anónimo, por prudencia"),
-    ("plate_hint", "Share this picture with UltraTheme to wear it.", "Comparte esta imagen con UltraTheme para ponértelo."),
+    ("plate_hint", "Share this picture with Angel Studio to wear it.", "Comparte esta imagen con Angel Studio para ponértelo."),
     ("plate_received", "You have been sent a look", "Te han mandado un estilo"),
     ("plate_found", "Nobody dared to sign it.", "Nadie se ha atrevido a firmarlo."),
     ("plate_found_by", "Signed by %1$s. The responsibility is theirs.", "Firmado por %1$s. La responsabilidad es suya."),
@@ -206,7 +275,7 @@ STRINGS = [
     ("tile_aod", "Always on", "Siempre activa"),
     ("tile_heads_up", "Heads up", "Avisos"),
     ("tile_qr_code_scanner", "QR scanner", "Escáner QR"),
-    ("app_name", "UltraTheme", "UltraTheme"),
+    ("app_name", "Angel Studio", "Angel Studio"),
     ("mascot_name", "Calamardo Lisa, art critic", "Calamardo Lisa, crítico de arte"),
     ("mascot_short", "Calamardo Lisa", "Calamardo Lisa"),
     ("settings_summary", "Colors, blur, fonts, control centre, icons and bars", "Colores, desenfoque, tipografías, centro de control, iconos y barras"),
@@ -230,8 +299,38 @@ STRINGS = [
     ("bench_invalid", "The clipboard does not contain a look", "El portapapeles no contiene un estilo"),
     ("bench_count", "There are about %1$s × 10%2$s different looks.", "Hay unos %1$s × 10%2$s estilos distintos."),
     ("work_yours", "Yours", "Tuyo"),
-    ("work_lisa", "Lisa Theme", "Lisa Theme"),
-    ("work_crystal", "iOS 27 Theme", "iOS 27 Theme"),
+    ("work_lisa", "The original", "La original"),
+    ("work_crystal", "iOS 27", "iOS 27"),
+    ("work_clear", "Clear", "Transparente"),
+    ("work_tinted", "Tinted", "Tintado"),
+    ("ultrathemes", "UltraThemes", "UltraThemes"),
+    ("ultrathemes_summary", "Each one is a whole system, with settings of its own. What you change in one stays in it.", "Cada uno es un sistema entero, con sus propios ajustes. Lo que cambies en uno se queda en él."),
+    ("theme_lisa", "Lisa", "Lisa"),
+    ("theme_lisa_summary", "Oil, pigments and dyes. By Calamardo Lisa, who regrets it already.", "Óleos, pigmentos y tintes. De Calamardo Lisa, que ya se arrepiente."),
+    ("theme_ios", "iOS", "iOS"),
+    ("theme_ios_summary", "Liquid Glass, Control Center by pages and springs in every movement.", "Liquid Glass, centro de control por páginas y muelles en cada gesto."),
+    ("theme_in_use", "In use", "En uso"),
+    ("theme_wear", "Use", "Usar"),
+    ("theme_open", "Customize", "Personalizar"),
+    ("ios_styles", "Styles", "Estilos"),
+    ("ios_wallpapers", "Wallpapers", "Fondos"),
+    ("ios_shuffle", "Try another combination", "Probar otra combinación"),
+    ("ios_keep", "Save this style", "Guardar este estilo"),
+    ("ios_undo", "Go back to the previous style", "Volver al estilo anterior"),
+    ("ios_reset", "Reset", "Restablecer"),
+    ("ios_yours", "Saved", "Guardado"),
+    ("ios_wall_blue", "Blue wave", "Ola azul"),
+    ("ios_wall_dawn", "Dawn", "Amanecer"),
+    ("ios_wall_night", "Night", "Noche"),
+    ("ios_hung", "Wallpaper set", "Fondo puesto"),
+    ("ios_color_blue", "Blue", "Azul"),
+    ("ios_color_purple", "Purple", "Morado"),
+    ("ios_color_pink", "Pink", "Rosa"),
+    ("ios_color_red", "Red", "Rojo"),
+    ("ios_color_orange", "Orange", "Naranja"),
+    ("ios_color_yellow", "Yellow", "Amarillo"),
+    ("ios_color_green", "Green", "Verde"),
+    ("ios_color_teal", "Teal", "Turquesa"),
     ("work_harbour", "Harbour at night", "Puerto de noche"),
     ("work_carmine", "Carmine altarpiece", "Retablo carmín"),
     ("work_glasshouse", "Glasshouse", "Invernadero"),
@@ -266,7 +365,7 @@ STRINGS = [
     ("easel_accept", "That is it", "Eso es"),
     ("easel_again", "None", "Ninguna"),
     ("easel_save", "Keep a copy", "Guardar copia"),
-    ("easel_saved", "Saved in Pictures, UltraTheme", "Guardado en Pictures, UltraTheme"),
+    ("easel_saved", "Saved in Pictures, Angel Studio", "Guardado en Pictures, Angel Studio"),
     ("easel_unreadable", "That photo cannot be opened", "No se puede abrir esa foto"),
     ("brush_broad", "Broad brush", "Brocha"),
     ("brush_round", "Brush", "Pincel"),
@@ -362,6 +461,13 @@ def main():
             rows.append((f"option_{snake(name)}", *label))
             if note:
                 rows.append((f"note_{snake(name)}", *note))
+    for key, _, _, _, title, summary, options in IOS_ROOMS:
+        rows.append((f"ios_{key.lower()}", *title))
+        rows.append((f"ios_{key.lower()}_summary", *summary))
+        for name, label, note in options:
+            rows.append((f"ios_option_{snake(name)}", *label))
+            if note:
+                rows.append((f"ios_note_{snake(name)}", *note))
     for enum, values in VALUES.items():
         rows += [(f"{snake(enum)}_{v.lower()}", en, es) for v, en, es in values]
     for folder, column in (("values", 1), ("values-es", 2)):
@@ -377,6 +483,17 @@ def main():
             f"    {key}(\n        R.string.room_{key.lower()},\n        R.string.room_{key.lower()}_summary,\n"
             f"        AngelPigments.{pigment},\n        preview = {str(preview).lower()},\n        listOf(\n{items}        ),\n    ),\n"
         )
+    ios_rooms = ""
+    for key, glyph, color, preview, _, _, own in IOS_ROOMS:
+        items = "".join(f"            AngelOptions.{o[0]},\n" for o in own)
+        ios_rooms += (
+            f"    {key}(\n        R.string.ios_{key.lower()},\n        R.string.ios_{key.lower()}_summary,\n"
+            f"        R.drawable.ios_{glyph},\n        AngelSignals.{color},\n        preview = {str(preview).lower()},\n"
+            f"        listOf(\n{items}        ),\n    ),\n"
+        )
+    ios_options = [o for room in IOS_ROOMS for o in room[6]]
+    ios_titles = "".join(f"        AngelOptions.{o[0]} -> R.string.ios_option_{snake(o[0])}\n" for o in ios_options)
+    ios_notes = "".join(f"        AngelOptions.{o[0]} -> R.string.ios_note_{snake(o[0])}\n" for o in ios_options if o[2])
     titles = "".join(f"        AngelOptions.{o[0]} -> R.string.option_{snake(o[0])}\n" for o in options)
     notes = "".join(f"        AngelOptions.{o[0]} -> R.string.note_{snake(o[0])}\n" for o in options if o[2])
     labels = "".join(
@@ -393,11 +510,13 @@ def main():
 
 package org.theangelos.studio
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 {"".join(f"import org.theangelos.ui.settings.{i}{chr(10)}" for i in imports)}import org.theangelos.ui.theme.AngelPigments
+import org.theangelos.ui.theme.AngelSignals
 
-/** The rooms of UltraTheme and what each of them changes. */
+/** The rooms of the Lisa UltraTheme and what each of them changes. */
 internal enum class Room(
     @StringRes val title: Int,
     @StringRes val summary: Int,
@@ -407,6 +526,29 @@ internal enum class Room(
     val options: List<AngelOption<*>>,
 ) {{
 {rooms}}}
+
+/** The settings of the iOS UltraTheme. */
+internal enum class IosRoom(
+    @StringRes val title: Int,
+    @StringRes val summary: Int,
+    @DrawableRes val glyph: Int,
+    val color: Color,
+    val preview: Boolean,
+    val options: List<AngelOption<*>>,
+) {{
+{ios_rooms}}}
+
+@StringRes
+internal fun iosTitleOf(option: AngelOption<*>): Int =
+    when (option) {{
+{ios_titles}        else -> error("Untitled option ${{option.key}}")
+    }}
+
+@StringRes
+internal fun iosNoteOf(option: AngelOption<*>): Int? =
+    when (option) {{
+{ios_notes}        else -> null
+    }}
 
 @StringRes
 internal fun titleOf(option: AngelOption<*>): Int =
@@ -427,7 +569,7 @@ internal fun labelOf(value: Enum<*>): Int =
     }}
 """,
     )
-    check(options)
+    check(options + ios_options)
 
 
 def check(options):
@@ -437,7 +579,7 @@ def check(options):
         return
     text = source.read_text(encoding="utf-8")
     declared = set(re.findall(r"^    val (\w+) =", text, re.M))
-    missing = declared ^ {o[0] for o in options}
+    missing = declared ^ ({o[0] for o in options} | FIXED)
     assert not missing, f"Options out of step: {missing}"
     listed = set(re.findall(r"\w+", text[text.index("listOf("):text.index("val combinations")]))
     assert declared <= listed, f"Not in AngelOptions.all: {declared - listed}"

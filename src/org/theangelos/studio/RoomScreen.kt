@@ -48,11 +48,16 @@ import org.theangelos.ui.settings.AngelOption
 import org.theangelos.ui.settings.AngelOptions
 import org.theangelos.ui.settings.AngelStyle
 import org.theangelos.ui.settings.AngelTypeface
+import org.theangelos.ui.settings.Ground
 import org.theangelos.ui.settings.Pigment
+import org.theangelos.ui.settings.TilePalette
 import org.theangelos.ui.theme.AngelPigments
 import org.theangelos.ui.theme.AngelTheme
 import org.theangelos.ui.theme.accentColor
 import org.theangelos.ui.theme.fontFamily
+
+/** Values that belong to the other UltraTheme. */
+private val IosOnly = setOf<Enum<*>>(Ground.CRYSTAL, TilePalette.SIGNAL)
 
 /** The options of one room under a preview that stays in place to show the effect of each. */
 @Composable
@@ -73,7 +78,7 @@ internal fun RoomScreen(room: Room, model: StudioModel, onBack: () -> Unit) {
             AngelChoice(
                 stringResource(R.string.room_shuffle),
                 false,
-                { model.replace(style.shuffled(room.options)) },
+                { model.replace(UltraTheme.LISA.shuffle(style, room.options)) },
             )
             AngelChoice(stringResource(R.string.room_back), false, onBack)
         }
@@ -215,9 +220,10 @@ private fun <E : Enum<E>> ChoiceEditor(
     save: (AngelStyle) -> Unit,
 ) {
     OptionTitle(title)
-    val perRow = if (option.entries.size == 2 || option.entries.size == 4) 2 else 3
+    val offered = option.entries.filter { it !in IosOnly }
+    val perRow = if (offered.size == 2 || offered.size == 4) 2 else 3
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (row in option.entries.chunked(perRow)) {
+        for (row in offered.chunked(perRow)) {
             // As tall as the longest name, which may need two lines.
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), Arrangement.spacedBy(8.dp)) {
                 for (entry in row) {

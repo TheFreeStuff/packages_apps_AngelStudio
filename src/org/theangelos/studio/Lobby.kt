@@ -53,6 +53,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.text.NumberFormat
@@ -67,9 +68,9 @@ import org.theangelos.ui.settings.AngelStyle
 import org.theangelos.ui.theme.AngelPigments
 import org.theangelos.ui.theme.AngelTheme
 
-/** The first page: the critic, ready-made looks and the door to each room. */
+/** The Lisa UltraTheme: the critic, ready-made looks and the door to each room. */
 @Composable
-internal fun Lobby(model: StudioModel, onEnter: (Room) -> Unit) {
+internal fun Lobby(model: StudioModel, onBack: () -> Unit, onEnter: (Room) -> Unit) {
     val style = AngelTheme.style
     // He follows the finger with his eyes, wherever it is on the page.
     var gaze by remember { mutableStateOf(Offset.Zero) }
@@ -102,6 +103,12 @@ internal fun Lobby(model: StudioModel, onEnter: (Room) -> Unit) {
             .navigationBarsPadding()
             .padding(bottom = 24.dp)
     ) {
+        AngelChoice(
+            "‹ " + stringResource(R.string.ultrathemes),
+            false,
+            onBack,
+            Modifier.padding(start = 20.dp, top = 14.dp),
+        )
         Critic(style, gaze)
         FinderField(
             query,
@@ -115,7 +122,7 @@ internal fun Lobby(model: StudioModel, onEnter: (Room) -> Unit) {
         Title(stringResource(R.string.gallery), Modifier.padding(start = 20.dp, top = 26.dp))
         GalleryRow(model, style)
         Title(stringResource(R.string.paintings), Modifier.padding(start = 20.dp, top = 26.dp))
-        PaintingRow()
+        PaintingRow(UltraTheme.LISA)
         Title(stringResource(R.string.rooms), Modifier.padding(start = 20.dp, top = 26.dp))
         for (room in Room.entries) RoomRow(room, style, onEnter)
         Title(stringResource(R.string.exhibition), Modifier.padding(start = 20.dp, top = 26.dp))
@@ -147,7 +154,7 @@ private fun Critic(style: AngelStyle, gaze: Offset) {
         }
         Column(Modifier.weight(1f), Arrangement.spacedBy(6.dp)) {
             AngelText(
-                stringResource(R.string.app_name),
+                stringResource(R.string.theme_lisa),
                 size = 32.sp,
                 weight = FontWeight.Bold,
                 font = AngelTheme.type.display,
@@ -184,7 +191,7 @@ private fun GalleryRow(model: StudioModel, style: AngelStyle) {
         contentPadding = PaddingValues(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        items(model.kept) { kept ->
+        items(model.kept.filter { UltraTheme.of(it) == UltraTheme.LISA }) { kept ->
             Canvas(
                 kept,
                 stringResource(R.string.work_yours),
@@ -193,7 +200,7 @@ private fun GalleryRow(model: StudioModel, style: AngelStyle) {
                 onLongClick = { model.discard(kept) },
             )
         }
-        items(Work.entries) { work ->
+        items(UltraTheme.LISA.works) { work ->
             Canvas(
                 work.style,
                 stringResource(work.title),
@@ -207,12 +214,13 @@ private fun GalleryRow(model: StudioModel, style: AngelStyle) {
 
 /** A look, shown as a small painting made with its own colors and shapes. */
 @Composable
-private fun Canvas(
+internal fun Canvas(
     look: AngelStyle,
     title: String,
     selected: Boolean,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
+    corner: Dp = 6.dp,
 ) {
     val discard = stringResource(R.string.gallery_discard)
     Column(
@@ -231,8 +239,8 @@ private fun Canvas(
             Miniature(
                 Modifier.fillMaxWidth()
                     .height(148.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(AngelTheme.colors.canvas)
+                    .clip(RoundedCornerShape(corner))
+                    .themeGround()
                     .padding(10.dp)
             )
         }
@@ -330,7 +338,7 @@ private fun Workbench(model: StudioModel, style: AngelStyle) {
     ) {
         AngelButton(
             stringResource(R.string.bench_shuffle),
-            { model.replace(style.shuffled()) },
+            { model.replace(UltraTheme.LISA.shuffle(style)) },
             Modifier.fillMaxWidth(),
         )
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {

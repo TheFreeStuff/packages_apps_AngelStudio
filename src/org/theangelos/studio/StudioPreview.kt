@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
@@ -72,6 +73,12 @@ internal fun StudioPreview(modifier: Modifier = Modifier) {
     val mirrored = style[AngelOptions.ControlMirrored]
     val veil = AngelTheme.colors.canvas.copy(alpha = style[AngelOptions.Veil] / 100f)
 
+    if (style[AngelOptions.Layout] == ControlLayout.GRID) {
+        Box(modifier.clip(RoundedCornerShape(26.dp)).themeGround().background(veil.copy(veil.alpha / 2))) {
+            GridPreview(Modifier.align(Alignment.Center).padding(14.dp).fillMaxHeight(), 7.dp)
+        }
+        return
+    }
     Box(modifier.clip(RoundedCornerShape(10.dp))) {
         Image(
             painterResource(org.theangelos.ui.R.drawable.angel_mascot),
@@ -85,10 +92,6 @@ internal fun StudioPreview(modifier: Modifier = Modifier) {
                 .blur((12 * style[AngelOptions.Blur] / 100f).dp),
             contentScale = ContentScale.Crop,
         )
-        if (style[AngelOptions.Layout] == ControlLayout.GRID) {
-            GridPreview(Modifier.align(Alignment.Center).padding(12.dp).fillMaxHeight(), 7.dp)
-            return@Box
-        }
         Column(Modifier.fillMaxSize().padding(14.dp), gap) {
             // Three quarters of the real one.
             Row(Modifier.fillMaxWidth().height((style[AngelOptions.ControlHeight] * 0.75f).dp), gap) {
@@ -230,6 +233,24 @@ private fun previewIcon(index: Int): AngelIcon = { tint, modifier ->
         colorFilter = ColorFilter.tint(tint),
     )
 }
+
+/** What a look is shown on: its own canvas, or light for the glass to have something to bend. */
+@Composable
+internal fun Modifier.themeGround(): Modifier =
+    if (AngelTheme.style[AngelOptions.Layout] == ControlLayout.GRID) {
+        background(GlassGround)
+    } else {
+        background(AngelTheme.colors.canvas)
+    }
+
+private val GlassGround =
+    Brush.linearGradient(
+        0f to Color(0xFF0B1B4D),
+        0.35f to Color(0xFF1F5FD6),
+        0.6f to Color(0xFF7A5CE0),
+        0.8f to Color(0xFFE27A8C),
+        1f to Color(0xFF1A1236),
+    )
 
 /** The glass grid at the size of a stamp: two rows of big modules and one of small ones. */
 @Composable

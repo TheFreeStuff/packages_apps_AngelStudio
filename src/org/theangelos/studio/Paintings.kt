@@ -11,6 +11,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -60,11 +61,12 @@ import org.theangelos.ui.material.rememberAngelPaint
 import org.theangelos.ui.theme.AngelTheme
 
 /** The wallpapers painted for the system by vendor/angel/art. */
-private enum class Painting(
+internal enum class Painting(
     private val picture: String,
     @StringRes val title: Int,
     /** Set if its eyes move. */
     private val sitter: Sitter? = null,
+    val theme: UltraTheme = UltraTheme.LISA,
 ) {
     LISA("angel_lisa", R.string.painting_lisa),
     LISA_WATCHING("angel_lisa", R.string.painting_lisa_watching, Sitter.LISA),
@@ -73,7 +75,10 @@ private enum class Painting(
     VALLEY("angel_valley", R.string.painting_valley),
     DUSK("angel_dusk", R.string.painting_dusk),
     HARBOUR("angel_harbour", R.string.painting_harbour),
-    MORNING("angel_morning", R.string.painting_morning);
+    MORNING("angel_morning", R.string.painting_morning),
+    GLASS_BLUE("angel_glass_blue", R.string.ios_wall_blue, theme = UltraTheme.IOS),
+    GLASS_DAWN("angel_glass_dawn", R.string.ios_wall_dawn, theme = UltraTheme.IOS),
+    GLASS_NIGHT("angel_glass_night", R.string.ios_wall_night, theme = UltraTheme.IOS);
 
     val file = File("/product/media/angel/wallpapers/$picture.webp")
 
@@ -107,19 +112,34 @@ private enum class Painting(
             false
         }
     }
+
+    companion object {
+        /** The first one of each theme is the one it comes with. */
+        fun of(theme: UltraTheme) = entries.first { it.theme == theme }
+
+        /** Whether the wallpaper is one of these, and not something the user brought. */
+        fun isHung(context: Context): Boolean {
+            val manager = context.getSystemService(WallpaperManager::class.java) ?: return false
+            manager.wallpaperInfo?.let { return it.packageName == context.packageName }
+            val id = manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM)
+            val note =
+                Settings.Secure.getString(context.contentResolver, "angel_depth") ?: return false
+            return entries.any { note == "$id:${it.picture}" }
+        }
+    }
 }
 
 @Composable
-internal fun PaintingRow() {
+internal fun PaintingRow(theme: UltraTheme) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val paintings = remember { Painting.entries.filter { it.file.canRead() } }
+    val paintings = remember { Painting.entries.filter { it.theme == theme && it.file.canRead() } }
     LazyRow(
         Modifier.padding(top = 12.dp),
         contentPadding = PaddingValues(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item { Commission() }
+        if (theme == UltraTheme.LISA) item { Commission() }
         items(paintings) { painting ->
             val picture by
                 produceState<ImageBitmap?>(null, painting) {
@@ -129,7 +149,12 @@ internal fun PaintingRow() {
                 Modifier.width(112.dp).clickable(null, null, role = Role.Button) {
                     scope.launch {
                         val hung = withContext(Dispatchers.IO) { painting.hang(context) }
-                        val message = if (hung) R.string.painting_hung else R.string.painting_failed
+                        val message =
+                            when {
+                                !hung -> R.string.painting_failed
+                                theme == UltraTheme.IOS -> R.string.ios_hung
+                                else -> R.string.painting_hung
+                            }
                         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                     }
                 },
@@ -138,7 +163,7 @@ internal fun PaintingRow() {
                 Box(
                     Modifier.fillMaxWidth()
                         .height(200.dp)
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(RoundedCornerShape(if (theme == UltraTheme.IOS) 20.dp else 6.dp))
                         .background(AngelTheme.colors.glass)
                 ) {
                     picture?.let {

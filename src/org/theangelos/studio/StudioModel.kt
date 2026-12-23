@@ -39,6 +39,7 @@ internal class StudioModel(context: Context) {
 
     /** For adjustments of one option. */
     fun save(style: AngelStyle) {
+        shelve(style)
         AngelSettings.write(context.contentResolver, style)
         forge(context, style)
     }
@@ -49,10 +50,33 @@ internal class StudioModel(context: Context) {
         save(style)
     }
 
-    fun improvise() = attempt { it.shuffled() }
+    /** Changes the whole system for another, as the user left it the last time. */
+    fun wear(theme: UltraTheme) {
+        val now = AngelStyles.current(context)
+        if (UltraTheme.of(now) == theme) return
+        shelve(now)
+        replace(shelved(theme))
+        // Only if the one there is ours. Nobody wants to lose the photo of their cat.
+        if (Painting.isHung(context)) executor.execute { Painting.of(theme).hang(context) }
+    }
+
+    /** How [theme] would look if the user wore it now. */
+    fun shelved(theme: UltraTheme): AngelStyle =
+        read(shelf(theme))?.takeIf { UltraTheme.of(it) == theme } ?: theme.base
+
+    private fun shelve(style: AngelStyle) = preferences.edit {
+        putString(shelf(UltraTheme.of(style)), style.toJson())
+    }
+
+    private fun shelf(theme: UltraTheme) = "theme_${theme.name}"
+
+    fun improvise() = attempt { UltraTheme.of(it).shuffle(it) }
 
     /** Dresses the system with a color taken from a painting. */
     fun mix(mix: Mix) = attempt { style ->
+        if (UltraTheme.of(style) == UltraTheme.IOS) {
+            return@attempt style.with(AngelOptions.Hue, mix.hue)
+        }
         val ground =
             Ground.entries.filter { it.toneSaturation > 0 }.minBy {
                 val distance = abs(it.toneHue - mix.hue)

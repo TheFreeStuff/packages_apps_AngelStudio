@@ -7,6 +7,7 @@
 
 package org.theangelos.studio
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 import org.theangelos.ui.settings.AngelOption
@@ -16,7 +17,6 @@ import org.theangelos.ui.settings.BatteryPercent
 import org.theangelos.ui.settings.BatteryStyle
 import org.theangelos.ui.settings.ClockPosition
 import org.theangelos.ui.settings.ConnectionLayout
-import org.theangelos.ui.settings.ControlLayout
 import org.theangelos.ui.settings.ControlModule
 import org.theangelos.ui.settings.GlassTier
 import org.theangelos.ui.settings.Ground
@@ -32,14 +32,14 @@ import org.theangelos.ui.settings.PlaqueTap
 import org.theangelos.ui.settings.QuickPulldown
 import org.theangelos.ui.settings.SliderLayout
 import org.theangelos.ui.settings.SliderShape
-import org.theangelos.ui.settings.SwitchForm
 import org.theangelos.ui.settings.TileFill
 import org.theangelos.ui.settings.TileIdle
 import org.theangelos.ui.settings.TilePalette
 import org.theangelos.ui.settings.TileShape
 import org.theangelos.ui.theme.AngelPigments
+import org.theangelos.ui.theme.AngelSignals
 
-/** The rooms of UltraTheme and what each of them changes. */
+/** The rooms of the Lisa UltraTheme and what each of them changes. */
 internal enum class Room(
     @StringRes val title: Int,
     @StringRes val summary: Int,
@@ -87,8 +87,6 @@ internal enum class Room(
         preview = true,
         listOf(
             AngelOptions.ControlEnabled,
-            AngelOptions.Layout,
-            AngelOptions.Links,
             AngelOptions.Connections,
             AngelOptions.PlaqueTouch,
             AngelOptions.ControlHeight,
@@ -161,7 +159,6 @@ internal enum class Room(
             AngelOptions.Corners,
             AngelOptions.DialogCorners,
             AngelOptions.MenuCorners,
-            AngelOptions.SwitchStyle,
             AngelOptions.SwitchCorners,
             AngelOptions.Icons,
             AngelOptions.IconOil,
@@ -229,6 +226,214 @@ internal enum class Room(
     ),
 }
 
+/** The settings of the iOS UltraTheme. */
+internal enum class IosRoom(
+    @StringRes val title: Int,
+    @StringRes val summary: Int,
+    @DrawableRes val glyph: Int,
+    val color: Color,
+    val preview: Boolean,
+    val options: List<AngelOption<*>>,
+) {
+    GLASS(
+        R.string.ios_glass,
+        R.string.ios_glass_summary,
+        R.drawable.ios_glass,
+        AngelSignals.Cyan,
+        preview = true,
+        listOf(
+            AngelOptions.Opacity,
+            AngelOptions.Blur,
+            AngelOptions.Veil,
+            AngelOptions.Rim,
+        ),
+    ),
+    CONTROL(
+        R.string.ios_control,
+        R.string.ios_control_summary,
+        R.drawable.ios_control,
+        AngelSignals.Graphite,
+        preview = true,
+        listOf(
+            AngelOptions.Links,
+            AngelOptions.ControlVolume,
+            AngelOptions.ControlGap,
+            AngelOptions.BarPulldown,
+            AngelOptions.Haptics,
+        ),
+    ),
+    COLOR(
+        R.string.ios_color,
+        R.string.ios_color_summary,
+        R.drawable.ios_color,
+        AngelSignals.Blue,
+        preview = true,
+        listOf(
+            AngelOptions.Hue,
+            AngelOptions.Saturation,
+            AngelOptions.SystemTint,
+            AngelOptions.MediaColors,
+        ),
+    ),
+    TEXT(
+        R.string.ios_text,
+        R.string.ios_text_summary,
+        R.drawable.ios_text,
+        AngelSignals.Blue,
+        preview = true,
+        listOf(
+            AngelOptions.SystemFont,
+            AngelOptions.DisplayFont,
+            AngelOptions.TextFont,
+            AngelOptions.Weight,
+        ),
+    ),
+    LOCK(
+        R.string.ios_lock,
+        R.string.ios_lock_summary,
+        R.drawable.ios_lock,
+        AngelSignals.Graphite,
+        preview = false,
+        listOf(
+            AngelOptions.LockFont,
+            AngelOptions.LockColor,
+            AngelOptions.LockBig,
+            AngelOptions.LockMedia,
+        ),
+    ),
+    HOME(
+        R.string.ios_home,
+        R.string.ios_home_summary,
+        R.drawable.ios_home,
+        AngelSignals.Indigo,
+        preview = false,
+        listOf(
+            AngelOptions.Icons,
+            AngelOptions.HomeIcons,
+            AngelOptions.HomeNames,
+            AngelOptions.HomeBlur,
+            AngelOptions.HomeMenuBlur,
+            AngelOptions.HomeMenuCorners,
+            AngelOptions.HomeDots,
+        ),
+    ),
+    NOTICES(
+        R.string.ios_notices,
+        R.string.ios_notices_summary,
+        R.drawable.ios_notices,
+        AngelSignals.Red,
+        preview = false,
+        listOf(
+            AngelOptions.NotificationCorners,
+            AngelOptions.NotificationGap,
+            AngelOptions.NotificationOpacity,
+            AngelOptions.NotificationText,
+            AngelOptions.MediaCorners,
+            AngelOptions.VolumeWidth,
+            AngelOptions.VolumeHeight,
+            AngelOptions.VolumeCorners,
+        ),
+    ),
+    MOTION(
+        R.string.ios_motion,
+        R.string.ios_motion_summary,
+        R.drawable.ios_motion,
+        AngelSignals.Green,
+        preview = false,
+        listOf(
+            AngelOptions.MotionSpeed,
+            AngelOptions.MotionBounce,
+            AngelOptions.MotionPress,
+            AngelOptions.SystemPace,
+        ),
+    ),
+    BARS(
+        R.string.ios_bars,
+        R.string.ios_bars_summary,
+        R.drawable.ios_bars,
+        AngelSignals.Orange,
+        preview = false,
+        listOf(
+            AngelOptions.BarClock,
+            AngelOptions.BarClockSize,
+            AngelOptions.BarIcons,
+            AngelOptions.BarPercent,
+            AngelOptions.BarBatterySize,
+            AngelOptions.BarInset,
+            AngelOptions.HandleVisible,
+            AngelOptions.HandleWidth,
+            AngelOptions.HandleThickness,
+        ),
+    ),
+}
+
+@StringRes
+internal fun iosTitleOf(option: AngelOption<*>): Int =
+    when (option) {
+        AngelOptions.Opacity -> R.string.ios_option_opacity
+        AngelOptions.Blur -> R.string.ios_option_blur
+        AngelOptions.Veil -> R.string.ios_option_veil
+        AngelOptions.Rim -> R.string.ios_option_rim
+        AngelOptions.Links -> R.string.ios_option_links
+        AngelOptions.ControlVolume -> R.string.ios_option_control_volume
+        AngelOptions.ControlGap -> R.string.ios_option_control_gap
+        AngelOptions.BarPulldown -> R.string.ios_option_bar_pulldown
+        AngelOptions.Haptics -> R.string.ios_option_haptics
+        AngelOptions.Hue -> R.string.ios_option_hue
+        AngelOptions.Saturation -> R.string.ios_option_saturation
+        AngelOptions.SystemTint -> R.string.ios_option_system_tint
+        AngelOptions.MediaColors -> R.string.ios_option_media_colors
+        AngelOptions.SystemFont -> R.string.ios_option_system_font
+        AngelOptions.DisplayFont -> R.string.ios_option_display_font
+        AngelOptions.TextFont -> R.string.ios_option_text_font
+        AngelOptions.Weight -> R.string.ios_option_weight
+        AngelOptions.LockFont -> R.string.ios_option_lock_font
+        AngelOptions.LockColor -> R.string.ios_option_lock_color
+        AngelOptions.LockBig -> R.string.ios_option_lock_big
+        AngelOptions.LockMedia -> R.string.ios_option_lock_media
+        AngelOptions.Icons -> R.string.ios_option_icons
+        AngelOptions.HomeIcons -> R.string.ios_option_home_icons
+        AngelOptions.HomeNames -> R.string.ios_option_home_names
+        AngelOptions.HomeBlur -> R.string.ios_option_home_blur
+        AngelOptions.HomeMenuBlur -> R.string.ios_option_home_menu_blur
+        AngelOptions.HomeMenuCorners -> R.string.ios_option_home_menu_corners
+        AngelOptions.HomeDots -> R.string.ios_option_home_dots
+        AngelOptions.NotificationCorners -> R.string.ios_option_notification_corners
+        AngelOptions.NotificationGap -> R.string.ios_option_notification_gap
+        AngelOptions.NotificationOpacity -> R.string.ios_option_notification_opacity
+        AngelOptions.NotificationText -> R.string.ios_option_notification_text
+        AngelOptions.MediaCorners -> R.string.ios_option_media_corners
+        AngelOptions.VolumeWidth -> R.string.ios_option_volume_width
+        AngelOptions.VolumeHeight -> R.string.ios_option_volume_height
+        AngelOptions.VolumeCorners -> R.string.ios_option_volume_corners
+        AngelOptions.MotionSpeed -> R.string.ios_option_motion_speed
+        AngelOptions.MotionBounce -> R.string.ios_option_motion_bounce
+        AngelOptions.MotionPress -> R.string.ios_option_motion_press
+        AngelOptions.SystemPace -> R.string.ios_option_system_pace
+        AngelOptions.BarClock -> R.string.ios_option_bar_clock
+        AngelOptions.BarClockSize -> R.string.ios_option_bar_clock_size
+        AngelOptions.BarIcons -> R.string.ios_option_bar_icons
+        AngelOptions.BarPercent -> R.string.ios_option_bar_percent
+        AngelOptions.BarBatterySize -> R.string.ios_option_bar_battery_size
+        AngelOptions.BarInset -> R.string.ios_option_bar_inset
+        AngelOptions.HandleVisible -> R.string.ios_option_handle_visible
+        AngelOptions.HandleWidth -> R.string.ios_option_handle_width
+        AngelOptions.HandleThickness -> R.string.ios_option_handle_thickness
+        else -> error("Untitled option ${option.key}")
+    }
+
+@StringRes
+internal fun iosNoteOf(option: AngelOption<*>): Int? =
+    when (option) {
+        AngelOptions.Opacity -> R.string.ios_note_opacity
+        AngelOptions.Blur -> R.string.ios_note_blur
+        AngelOptions.Links -> R.string.ios_note_links
+        AngelOptions.BarPulldown -> R.string.ios_note_bar_pulldown
+        AngelOptions.SystemTint -> R.string.ios_note_system_tint
+        AngelOptions.SystemFont -> R.string.ios_note_system_font
+        else -> null
+    }
+
 @StringRes
 internal fun titleOf(option: AngelOption<*>): Int =
     when (option) {
@@ -249,8 +454,6 @@ internal fun titleOf(option: AngelOption<*>): Int =
         AngelOptions.Rim -> R.string.option_rim
         AngelOptions.Tier -> R.string.option_tier
         AngelOptions.ControlEnabled -> R.string.option_control_enabled
-        AngelOptions.Layout -> R.string.option_layout
-        AngelOptions.Links -> R.string.option_links
         AngelOptions.Connections -> R.string.option_connections
         AngelOptions.PlaqueTouch -> R.string.option_plaque_touch
         AngelOptions.ControlHeight -> R.string.option_control_height
@@ -291,7 +494,6 @@ internal fun titleOf(option: AngelOption<*>): Int =
         AngelOptions.Corners -> R.string.option_corners
         AngelOptions.DialogCorners -> R.string.option_dialog_corners
         AngelOptions.MenuCorners -> R.string.option_menu_corners
-        AngelOptions.SwitchStyle -> R.string.option_switch_style
         AngelOptions.SwitchCorners -> R.string.option_switch_corners
         AngelOptions.Icons -> R.string.option_icons
         AngelOptions.IconOil -> R.string.option_icon_oil
@@ -344,7 +546,6 @@ internal fun noteOf(option: AngelOption<*>): Int? =
         AngelOptions.Veil -> R.string.note_veil
         AngelOptions.Tier -> R.string.note_tier
         AngelOptions.ControlEnabled -> R.string.note_control_enabled
-        AngelOptions.Layout -> R.string.note_layout
         AngelOptions.PlaqueTouch -> R.string.note_plaque_touch
         AngelOptions.ControlMargin -> R.string.note_control_margin
         AngelOptions.ControlRemarks -> R.string.note_control_remarks
@@ -440,13 +641,9 @@ internal fun labelOf(value: Enum<*>): Int =
         TilePalette.COLORFUL -> R.string.tile_palette_colorful
         TilePalette.HARMONY -> R.string.tile_palette_harmony
         TilePalette.SIGNAL -> R.string.tile_palette_signal
-        ControlLayout.STACK -> R.string.control_layout_stack
-        ControlLayout.GRID -> R.string.control_layout_grid
         LinkSize.SMALL -> R.string.link_size_small
         LinkSize.PILLS -> R.string.link_size_pills
         LinkSize.LARGE -> R.string.link_size_large
-        SwitchForm.FRAME -> R.string.switch_form_frame
-        SwitchForm.PILL -> R.string.switch_form_pill
         SliderLayout.PILLARS -> R.string.slider_layout_pillars
         SliderLayout.BARS -> R.string.slider_layout_bars
         SliderShape.ARCH -> R.string.slider_shape_arch
