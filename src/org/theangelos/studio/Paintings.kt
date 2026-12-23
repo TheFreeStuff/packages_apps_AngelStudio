@@ -114,6 +114,8 @@ internal enum class Painting(
     }
 
     companion object {
+        private const val FIRST = 2
+
         /** The first one of each theme is the one it comes with. */
         fun of(theme: UltraTheme) = entries.first { it.theme == theme }
 
@@ -123,7 +125,9 @@ internal enum class Painting(
             manager.wallpaperInfo?.let { return it.packageName == context.packageName }
             val id = manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM)
             val note =
-                Settings.Secure.getString(context.contentResolver, "angel_depth") ?: return false
+                Settings.Secure.getString(context.contentResolver, "angel_depth")
+                    // The one the system comes with has the first number after the spare one.
+                    ?: return id <= FIRST
             return entries.any { note == "$id:${it.picture}" }
         }
     }

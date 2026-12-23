@@ -49,6 +49,8 @@
     <string name="app_name">Angel Studio</string>
     <string name="mascot_name">Calamardo Lisa, art critic</string>
     <string name="mascot_short">Calamardo Lisa</string>
+    <string name="widget_month">Calendar</string>
+    <string name="widget_clock">Clock</string>
     <string name="settings_summary">Colors, blur, fonts, control centre, icons and bars</string>
     <string name="state_on">On</string>
     <string name="state_off">Off</string>

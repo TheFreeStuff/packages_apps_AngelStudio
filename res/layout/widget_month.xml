@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The Angel OS Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Always a square, whatever the cell of the home screen measures. -->
+    <FrameLayout
+        android:id="@android:id/background"
+        android:layout_width="152dp"
+        android:layout_height="152dp"
+        android:layout_gravity="top|center_horizontal"
+        android:background="@drawable/widget_card"
+        android:clipToOutline="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:id="@+id/month"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="angel-inter"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:paddingStart="4dp"
+                android:textColor="#FFFF3B30"
+                android:textFontWeight="700"
+                android:textSize="11dp" />
+
+            <ImageView
+                android:id="@+id/days"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="4dp"
+                android:layout_weight="1"
+                android:contentDescription="@null"
+                android:scaleType="fitCenter" />
+        </LinearLayout>
+
+    </FrameLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:layout_marginTop="158dp"
+        android:gravity="center"
+        android:text="@string/widget_month"
+        android:textColor="#FFFFFFFF"
+        android:textFontWeight="500"
+        android:fontFamily="angel-inter"
+        android:textSize="12dp" />
+</FrameLayout>

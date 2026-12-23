@@ -278,6 +278,8 @@ STRINGS = [
     ("app_name", "Angel Studio", "Angel Studio"),
     ("mascot_name", "Calamardo Lisa, art critic", "Calamardo Lisa, crítico de arte"),
     ("mascot_short", "Calamardo Lisa", "Calamardo Lisa"),
+    ("widget_month", "Calendar", "Calendario"),
+    ("widget_clock", "Clock", "Reloj"),
     ("settings_summary", "Colors, blur, fonts, control centre, icons and bars", "Colores, desenfoque, tipografías, centro de control, iconos y barras"),
     ("state_on", "On", "Activado"),
     ("state_off", "Off", "Desactivado"),

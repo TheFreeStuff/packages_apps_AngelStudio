@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The Angel OS Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Always a square, whatever the cell of the home screen measures. -->
+    <FrameLayout
+        android:id="@android:id/background"
+        android:layout_width="152dp"
+        android:layout_height="152dp"
+        android:layout_gravity="top|center_horizontal"
+        android:background="@drawable/widget_card_black"
+        android:clipToOutline="true">
+
+        <AnalogClock
+            android:layout_width="132dp"
+            android:layout_height="132dp"
+            android:layout_gravity="center"
+            android:dial="@drawable/clock_dial"
+            android:hand_hour="@drawable/clock_hour"
+            android:hand_minute="@drawable/clock_minute"
+            android:hand_second="@drawable/clock_second" />
+
+    </FrameLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:layout_marginTop="158dp"
+        android:gravity="center"
+        android:text="@string/widget_clock"
+        android:textColor="#FFFFFFFF"
+        android:textFontWeight="500"
+        android:fontFamily="angel-inter"
+        android:textSize="12dp" />
+</FrameLayout>

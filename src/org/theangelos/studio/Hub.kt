@@ -112,6 +112,13 @@ private fun ThemeCard(
                 Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
+                    if (worn) {
+                        AngelText(
+                            stringResource(R.string.theme_in_use),
+                            color = Color.White.copy(alpha = 0.85f),
+                            size = 13.sp,
+                        )
+                    }
                     AngelText(
                         stringResource(theme.title),
                         color = Color.White,
@@ -137,13 +144,6 @@ private fun ThemeCard(
                             size = 15.sp,
                             weight = FontWeight.Bold,
                         )
-                        if (worn) {
-                            AngelText(
-                                stringResource(R.string.theme_in_use),
-                                color = Color.White,
-                                size = 13.sp,
-                            )
-                        }
                     }
                 }
                 Miniature(Modifier.width(128.dp).height(176.dp))

@@ -220,8 +220,54 @@ internal object Forge {
         dp("page_indicator_dot_size", style[AngelOptions.HomeDots])
     }
 
+    /** The first page of Settings as iOS has it: plain ground, grouped cards and one color each. */
+    private fun iosSettings(): Map<String, Value> = buildMap {
+        val colors =
+            mapOf(
+                "network" to 0xFF0088FF,
+                "connected_device" to 0xFF0088FF,
+                "device" to 0xFF0088FF,
+                "apps" to 0xFF6155F5,
+                "notification" to 0xFFFF383C,
+                "sound" to 0xFFFF2D55,
+                "modes" to 0xFF6155F5,
+                "display" to 0xFF0088FF,
+                "wallpaper" to 0xFF00C0E8,
+                "storage" to 0xFF8E8E93,
+                "battery" to 0xFF34C759,
+                "system" to 0xFF8E8E93,
+                "about" to 0xFF8E8E93,
+                "security" to 0xFF34C759,
+                "location" to 0xFF0088FF,
+                "accounts" to 0xFF8E8E93,
+                "supervision" to 0xFF6155F5,
+                "safety" to 0xFFFF383C,
+                "accessibility" to 0xFF0088FF,
+                "support" to 0xFFFF8D28,
+            )
+        for ((name, color) in colors) {
+            put("color/homepage_${name}_background", Value.Argb(Color(color)))
+            put("color/homepage_${name}_foreground", Value.Argb(Color.White))
+        }
+        for ((mode, ground, card) in
+            listOf(
+                Triple("night", 0xFF000000, 0xFF1C1C1E),
+                Triple("notnight", 0xFFF2F2F7, 0xFFFFFFFF),
+            )) {
+            for (name in listOf("Surface", "SurfaceContainer")) {
+                put("color/settingslib_materialColor$name@$mode", Value.Argb(Color(ground)))
+            }
+            put("color/settingslib_materialColorSurfaceBright@$mode", Value.Argb(Color(card)))
+        }
+        put("dimen/settingslib_preference_corner_radius", Value.Dp(26f))
+    }
+
     /** Dips the icons of the first page of Settings in the workshop's pigments. */
     private fun settings(style: AngelStyle): Map<String, Value> = buildMap {
+        if (UltraTheme.of(style) == UltraTheme.IOS) {
+            putAll(iosSettings())
+            return@buildMap
+        }
         if (!style[AngelOptions.SystemTint]) return@buildMap
         val pots =
             mapOf(
@@ -452,6 +498,8 @@ internal object Forge {
         val ios = if (UltraTheme.of(style) == UltraTheme.IOS) 1 else 0
         if (Settings.Secure.getInt(resolver, KEY_HOME_IOS, 0) != ios) {
             Settings.Secure.putInt(resolver, KEY_HOME_IOS, ios)
+            // It would keep the letters of the other theme for as long as it lives.
+            context.getSystemService(ActivityManager::class.java)?.forceStopPackage(SETTINGS)
         }
 
         // The launcher watches these two and lays itself out again.
