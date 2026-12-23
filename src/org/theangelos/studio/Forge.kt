@@ -136,6 +136,7 @@ internal object Forge {
         dp("status_bar_padding_end", style[AngelOptions.BarInset])
         dp("navigation_home_handle_width", style[AngelOptions.HandleWidth])
         dp("navigation_handle_radius", style[AngelOptions.HandleThickness] / 2f)
+        dp("angel_media_corner_radius", style[AngelOptions.MediaCorners])
         dp("global_actions_corner_radius", style[AngelOptions.DialogCorners])
         dp("status_bar_icon_drawing_size", 15f * style[AngelOptions.BarIcons] / 100f)
 
