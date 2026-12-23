@@ -192,7 +192,7 @@
     <string name="room_home">Home screen</string>
     <string name="room_home_summary">Blur, menus and page dots</string>
     <string name="option_home_blur">Blur behind the app drawer</string>
-    <string name="option_home_menu_blur">Blur behind folders and menus</string>
+    <string name="option_home_menu_blur">Blur behind folders</string>
     <string name="option_home_menu_corners">Corners of app lists and menus</string>
     <string name="option_home_dots">Size of the page dots</string>
     <string name="room_bars">Status and gesture bars</string>

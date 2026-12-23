@@ -81,7 +81,7 @@ ROOMS = [
     ]),
     ("HOME", "Malachite", False, ("Home screen", "Pantalla de inicio"), ("Blur, menus and page dots", "Desenfoque, menús y puntos de página"), [
         ("HomeBlur", ("Blur behind the app drawer", "Desenfoque tras el cajón de apps"), None),
-        ("HomeMenuBlur", ("Blur behind folders and menus", "Desenfoque tras carpetas y menús"), None),
+        ("HomeMenuBlur", ("Blur behind folders", "Desenfoque tras las carpetas"), None),
         ("HomeMenuCorners", ("Corners of app lists and menus", "Esquinas de listas y menús"), None),
         ("HomeDots", ("Size of the page dots", "Tamaño de los puntos de página"), None),
     ]),

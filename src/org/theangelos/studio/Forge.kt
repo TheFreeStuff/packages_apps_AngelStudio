@@ -142,9 +142,6 @@ internal object Forge {
 
         fun sp(name: String, value: Number) = put("dimen/$name", Value.Sp(value.toFloat()))
         sp("status_bar_clock_size", style[AngelOptions.BarClockSize])
-        val battery = style[AngelOptions.BarBatterySize] / 100f
-        sp("status_bar_battery_unified_icon_height", 12f * battery)
-        sp("status_bar_battery_unified_icon_width", 20.6f * battery)
 
         // The bubble of the back gesture, in each of the states it goes through.
         val bubble = style[AngelOptions.BackSize].toFloat()
@@ -178,7 +175,6 @@ internal object Forge {
         fun dp(name: String, value: Number) = put("dimen/$name", Value.Dp(value.toFloat()))
         dp("max_depth_blur_radius_enhanced", 30f * style[AngelOptions.HomeBlur] / 100f)
         dp("folder_blur_radius", 20f * style[AngelOptions.HomeMenuBlur] / 100f)
-        dp("popup_blur_radius", 20f * style[AngelOptions.HomeMenuBlur] / 100f)
         dp("all_apps_recycler_view_decorator_group_radius", style[AngelOptions.HomeMenuCorners])
         dp("default_dialog_corner_radius", style[AngelOptions.HomeMenuCorners])
         dp("page_indicator_dot_size", style[AngelOptions.HomeDots])

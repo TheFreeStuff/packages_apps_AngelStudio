@@ -192,7 +192,7 @@
     <string name="room_home">Pantalla de inicio</string>
     <string name="room_home_summary">Desenfoque, menús y puntos de página</string>
     <string name="option_home_blur">Desenfoque tras el cajón de apps</string>
-    <string name="option_home_menu_blur">Desenfoque tras carpetas y menús</string>
+    <string name="option_home_menu_blur">Desenfoque tras las carpetas</string>
     <string name="option_home_menu_corners">Esquinas de listas y menús</string>
     <string name="option_home_dots">Tamaño de los puntos de página</string>
     <string name="room_bars">Barra de estado y de gestos</string>
