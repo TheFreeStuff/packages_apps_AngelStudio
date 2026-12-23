@@ -7,9 +7,13 @@ package org.theangelos.studio
 
 import android.app.WallpaperManager
 import android.content.Context
+import android.content.Intent
 import android.graphics.BitmapFactory
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -31,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
@@ -39,6 +44,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.io.File
@@ -47,6 +53,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.theangelos.ui.components.AngelText
+import org.theangelos.ui.material.angelPainted
+import org.theangelos.ui.material.rememberAngelPaint
 import org.theangelos.ui.theme.AngelTheme
 
 /** The wallpapers painted for the system by vendor/angel/art. */
@@ -87,6 +95,7 @@ internal fun PaintingRow() {
         contentPadding = PaddingValues(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        item { Commission() }
         items(paintings) { painting ->
             val picture by
                 produceState<ImageBitmap?>(null, painting) {
@@ -120,5 +129,46 @@ internal fun PaintingRow() {
                 )
             }
         }
+    }
+}
+
+/** An empty canvas: the user brings the photo and it is painted for them. */
+@Composable
+private fun Commission() {
+    val context = LocalContext.current
+    val picker =
+        rememberLauncherForActivityResult(PickVisualMedia()) { photo ->
+            if (photo != null) {
+                context.startActivity(Intent(context, EaselActivity::class.java).setData(photo))
+            }
+        }
+    val paint = rememberAngelPaint(AngelTheme.colors.accent)
+    Column(
+        Modifier.width(112.dp).clickable(null, null, role = Role.Button) {
+            picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
+        },
+        Arrangement.spacedBy(6.dp),
+    ) {
+        Box(
+            Modifier.fillMaxWidth()
+                .height(200.dp)
+                .angelPainted(RoundedCornerShape(6.dp), paint) { 1f }
+                .padding(12.dp),
+            Alignment.Center,
+        ) {
+            AngelText(
+                stringResource(R.string.easel_offer),
+                color = paint.ink,
+                size = 19.sp,
+                align = TextAlign.Center,
+                font = AngelTheme.type.display,
+            )
+        }
+        AngelText(
+            stringResource(R.string.easel_title),
+            color = AngelTheme.colors.textSecondary,
+            size = 14.sp,
+            maxLines = 2,
+        )
     }
 }
