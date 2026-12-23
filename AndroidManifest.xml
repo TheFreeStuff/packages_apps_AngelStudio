@@ -2,19 +2,180 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.theangelos.studio">
 
+    <uses-permission android:name="android.permission.CHANGE_OVERLAY_PACKAGES" />
+    <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <uses-permission android:name="lineageos.permission.WRITE_SETTINGS" />
+
+    <queries>
+        <package android:name="com.android.launcher3" />
+        <package android:name="com.android.settings" />
+        <package android:name="com.android.systemui" />
+    </queries>
 
     <application
+        android:icon="@drawable/ic_studio_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.AngelStudio">
+
+        <!-- Forging a look changes resources everywhere, which must not restart the screen the
+             user is choosing it in. -->
         <activity
             android:name=".StudioActivity"
-            android:exported="true">
+            android:configChanges="assetsPaths|colorMode|density|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|layoutDirection|locale|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:exported="true"
+            android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="org.theangelos.studio.action.OPEN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!-- An entry of its own on the first page of Settings. -->
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.homepage" />
+            <meta-data android:name="com.android.settings.group_key" android:value="top_level_personalize_category" />
+            <meta-data android:name="com.android.settings.order" android:value="-70" />
+            <meta-data android:name="com.android.settings.title" android:resource="@string/app_name" />
+            <meta-data android:name="com.android.settings.summary" android:resource="@string/settings_summary" />
+            <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_studio" />
+            <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
+            <meta-data android:name="com.android.settings.bg.argb" android:value="@color/icon_pigment" />
         </activity>
+
+        <!-- Shortcuts to the matching rooms from the pages of Settings about the same thing. -->
+        <activity-alias
+            android:name=".PanelRoom"
+            android:exported="true"
+            android:label="@string/room_panel"
+            android:targetActivity=".StudioActivity">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.display" />
+            <meta-data android:name="com.android.settings.title" android:resource="@string/room_panel" />
+            <meta-data android:name="com.android.settings.summary" android:resource="@string/app_name" />
+            <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_studio" />
+            <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
+            <meta-data android:name="com.android.settings.bg.argb" android:value="@color/icon_pigment" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ColorRoom"
+            android:exported="true"
+            android:label="@string/room_color"
+            android:targetActivity=".StudioActivity">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.display" />
+            <meta-data android:name="com.android.settings.title" android:resource="@string/room_color" />
+            <meta-data android:name="com.android.settings.summary" android:resource="@string/app_name" />
+            <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_studio" />
+            <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
+            <meta-data android:name="com.android.settings.bg.argb" android:value="@color/icon_pigment" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".NoticesRoom"
+            android:exported="true"
+            android:label="@string/room_notices"
+            android:targetActivity=".StudioActivity">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.notifications" />
+            <meta-data android:name="com.android.settings.title" android:resource="@string/room_notices" />
+            <meta-data android:name="com.android.settings.summary" android:resource="@string/app_name" />
+            <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_studio" />
+            <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
+            <meta-data android:name="com.android.settings.bg.argb" android:value="@color/icon_pigment" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".TypeRoom"
+            android:exported="true"
+            android:label="@string/room_type"
+            android:targetActivity=".StudioActivity">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.lockscreen" />
+            <meta-data android:name="com.android.settings.title" android:resource="@string/room_type" />
+            <meta-data android:name="com.android.settings.summary" android:resource="@string/app_name" />
+            <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_studio" />
+            <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
+            <meta-data android:name="com.android.settings.bg.argb" android:value="@color/icon_pigment" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".VolumeRoom"
+            android:exported="true"
+            android:label="@string/room_notices"
+            android:targetActivity=".StudioActivity">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.sound" />
+            <meta-data android:name="com.android.settings.title" android:resource="@string/room_notices" />
+            <meta-data android:name="com.android.settings.summary" android:resource="@string/app_name" />
+            <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_studio" />
+            <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
+            <meta-data android:name="com.android.settings.bg.argb" android:value="@color/icon_pigment" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".BarsRoom"
+            android:exported="true"
+            android:label="@string/room_bars"
+            android:targetActivity=".StudioActivity">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.system" />
+            <meta-data android:name="com.android.settings.title" android:resource="@string/room_bars" />
+            <meta-data android:name="com.android.settings.summary" android:resource="@string/app_name" />
+            <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_studio" />
+            <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
+            <meta-data android:name="com.android.settings.bg.argb" android:value="@color/icon_pigment" />
+        </activity-alias>
+
+        <activity
+            android:name=".PortraitActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/portrait_title">
+            <intent-filter>
+                <action android:name="org.theangelos.studio.action.PORTRAIT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".PortraitWidget"
+            android:exported="false"
+            android:label="@string/mascot_short">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_portrait" />
+        </receiver>
+
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

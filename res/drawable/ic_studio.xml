@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An altarpiece niche with a palette in it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M12,2C7,2 4,5.6 4,10V21C4,21.6 4.4,22 5,22H19C19.6,22 20,21.6 20,21V10C20,5.6 17,2 12,2ZM12,6.5C15,6.5 17,8.6 17,11.3C17,13.2 15.7,14 14.4,14H13.4C12.6,14 12.2,14.9 12.7,15.5C13.4,16.4 12.9,17.5 11.7,17.5C9,17.4 7,15 7,12C7,9 9.200,6.500 12,6.500ZM9.500,12.200A1,1 0 1,0 9.500,10.200A1,1 0 1,0 9.500,12.200ZM11.600,9.800A1,1 0 1,0 11.600,7.800A1,1 0 1,0 11.600,9.800ZM14.400,11.200A1,1 0 1,0 14.400,9.200A1,1 0 1,0 14.400,11.200Z" />
+</vector>

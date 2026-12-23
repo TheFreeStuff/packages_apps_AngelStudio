@@ -1,6 +1,10 @@
 # Angel Studio
 
-Personalization app: glass quality, accent colour and corner roundness, with a live preview.
+Personalization app of The Angel OS, with an entry on the first page of Settings. It has ready-made looks, a room for each kind of option, a live preview and a resident art critic.
+
+`Forge.kt` carries a look to the rest of the system: resource overlays for Android, SystemUI and the launcher, the Material You palette, and settings of Android and LineageOS.
+
+Names and descriptions come from `tools/catalogue.py`, which writes the strings and `StudioCatalogue.kt` and checks that no option is missing.
 
 Part of **The Angel OS**, a custom ROM based on LineageOS 24 (Android 17).
 Reference device: Xiaomi Redmi Note 13 4G (sapphire / sapphiren).

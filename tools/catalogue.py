@@ -1,0 +1,344 @@
+#!/usr/bin/env python3
+# Copyright (C) 2026 The Angel OS Project
+# SPDX-License-Identifier: Apache-2.0
+"""Writes StudioCatalogue.kt and the strings from one table, so that no option lacks a name."""
+
+import pathlib
+import re
+
+ROOT = pathlib.Path(__file__).parent.parent
+
+# Room: pigment, preview, name, summary, then its options as name, note.
+ROOMS = [
+    ("COLOR", "Ochre", True, ("Pigments", "Pigmentos"), ("Accent, ground and system palette", "Acento, fondo y paleta del sistema"), [
+        ("Accent", ("Accent pigment", "Pigmento de acento"), None),
+        ("Hue", ("Hue", "Tono"), None),
+        ("Saturation", ("Saturation", "Saturación"), None),
+        ("GroundTone", ("Ground", "Imprimación"), ("The base every neutral color is mixed with.", "La base con la que se mezclan todos los colores neutros.")),
+        ("TileColors", ("Colors in the panel", "Colores en el panel"), None),
+        ("SystemTint", ("Dye the whole system", "Teñir todo el sistema"), ("Apps that follow the system palette take your pigment instead of the wallpaper.", "Las apps que siguen la paleta del sistema usan tu pigmento en vez del fondo de pantalla.")),
+        ("Palette", ("Palette recipe", "Receta de la paleta"), None),
+    ]),
+    ("MATERIAL", "Verdigris", True, ("Material", "Materia"), ("Oil, glass, blur and veil", "Óleo, cristal, desenfoque y velo"), [
+        ("TileStyle", ("Paint", "Pintura"), None),
+        ("Grain", ("Brush strokes", "Pincelada"), ("Only seen with oil.", "Solo se ve con óleo.")),
+        ("Blur", ("Blur behind the panel", "Desenfoque tras el panel"), ("This is the real blur of Android. At 0 it is off, which also saves battery.", "Es el desenfoque real de Android. A 0 se apaga y además ahorra batería.")),
+        ("Veil", ("Veil", "Velo"), ("How much the panel darkens or lightens what is behind.", "Cuánto oscurece o aclara el panel lo que hay detrás.")),
+        ("Opacity", ("Opacity of what is off", "Opacidad de lo apagado"), None),
+        ("Rim", ("Light on the edges", "Luz en los bordes"), None),
+        ("Tier", ("Glass inside apps", "Cristal dentro de las apps"), ("Liquid bends what is behind and uses the most graphics power.", "Líquido deforma lo que tiene detrás y es el que más gráficos consume.")),
+    ]),
+    ("PANEL", "Lapis", True, ("Control centre", "Centro de control"), ("Layout, plaques, sliders and margins", "Disposición, placas, barras y márgenes"), [
+        ("ControlEnabled", ("Angel control centre", "Centro de control Angel"), ("Turn it off to use the original Android panel.", "Desactívalo para usar el panel original de Android.")),
+        ("Connections", ("Connections", "Conexiones"), None),
+        ("ControlSliders", ("Direction of the sliders", "Dirección de las barras"), None),
+        ("SliderForm", ("Shape of the sliders", "Forma de las barras"), None),
+        ("SliderPercent", ("Show the value", "Mostrar el valor"), None),
+        ("ControlVolume", ("Volume slider", "Barra de volumen"), None),
+        ("ControlMirrored", ("Sliders on the other side", "Barras al otro lado"), None),
+        ("ControlOrder", ("Order of the blocks", "Orden de los bloques"), None),
+        ("ControlGap", ("Spacing", "Separación"), None),
+        ("ControlMargin", ("Side margin", "Margen lateral"), ("Shared with the notifications.", "Compartido con las notificaciones.")),
+        ("ControlMascot", ("Calamardo Lisa in the panel", "Calamardo Lisa en el panel"), None),
+    ]),
+    ("TILES", "Sanguine", True, ("Tiles", "Botones"), ("Shape, size, columns and names", "Forma, tamaño, columnas y nombres"), [
+        ("TileForm", ("Shape", "Forma"), None),
+        ("TileOff", ("When off", "Cuando están apagados"), None),
+        ("TileColumns", ("Columns", "Columnas"), None),
+        ("TileRowsCompact", ("Rows above notifications", "Filas sobre las notificaciones"), None),
+        ("TileSize", ("Size", "Tamaño"), None),
+        ("TileIcon", ("Icon size", "Tamaño del icono"), None),
+        ("TileLabels", ("Show names", "Mostrar nombres"), None),
+        ("TileLabelSize", ("Name size", "Tamaño del nombre"), None),
+    ]),
+    ("TYPE", "Bone", True, ("Lettering", "Letra"), ("Fonts for titles, text, lock screen and system", "Tipografías de títulos, texto, bloqueo y sistema"), [
+        ("DisplayFont", ("Titles and clocks", "Títulos y relojes"), None),
+        ("TextFont", ("Text of the panel", "Texto del panel"), None),
+        ("LockFont", ("Lock screen clock", "Reloj de la pantalla de bloqueo"), None),
+        ("SystemFont", ("Whole system", "Todo el sistema"), ("Apps that bring their own font will not change. Some need to be reopened.", "Las apps con tipografía propia no cambian. Algunas hay que volver a abrirlas.")),
+        ("Weight", ("Weight of the names", "Grosor de los nombres"), None),
+        ("Capitals", ("Names in capitals", "Nombres en mayúsculas"), None),
+    ]),
+    ("SHAPE", "Madder", True, ("Shape and movement", "Forma y movimiento"), ("Corners, icons, speed and bounce", "Esquinas, iconos, velocidad y rebote"), [
+        ("Corners", ("Corner roundness", "Redondez de las esquinas"), None),
+        ("DialogCorners", ("Corners of dialogs", "Esquinas de los diálogos"), None),
+        ("Icons", ("App icons", "Iconos de las apps"), ("The home screen may take a moment to redraw them.", "La pantalla de inicio puede tardar un momento en redibujarlos.")),
+        ("IconOil", ("Icons painted in oil", "Iconos pintados al óleo"), ("Every app icon goes through the brush. 0 leaves them as their authors made them.", "Todos los iconos pasan por el pincel. A 0 se quedan como los hicieron sus autores.")),
+        ("MotionSpeed", ("Speed of Angel animations", "Velocidad de las animaciones Angel"), None),
+        ("MotionBounce", ("Bounce", "Rebote"), None),
+        ("SystemPace", ("Speed of system animations", "Velocidad de las animaciones del sistema"), None),
+        ("Haptics", ("Vibrate when touching tiles", "Vibrar al tocar los botones"), None),
+    ]),
+    ("NOTICES", "Naples", False, ("Notifications and volume", "Notificaciones y volumen"), ("Corners, spacing and volume bar", "Esquinas, separación y barra de volumen"), [
+        ("NotificationCorners", ("Corners of notifications", "Esquinas de las notificaciones"), None),
+        ("NotificationGap", ("Space between notifications", "Espacio entre notificaciones"), None),
+        ("NotificationOpacity", ("Opacity of notifications", "Opacidad de las notificaciones"), None),
+        ("NotificationText", ("Text size of notifications", "Tamaño del texto de las notificaciones"), None),
+        ("MediaCorners", ("Corners of album covers", "Esquinas de las portadas"), None),
+        ("VolumeCorners", ("Corners of the volume bar", "Esquinas de la barra de volumen"), None),
+        ("VolumeWidth", ("Width of the volume bar", "Ancho de la barra de volumen"), None),
+        ("VolumeHeight", ("Height of the volume bar", "Alto de la barra de volumen"), None),
+    ]),
+    ("HOME", "Malachite", False, ("Home screen", "Pantalla de inicio"), ("Blur, menus and page dots", "Desenfoque, menús y puntos de página"), [
+        ("HomeBlur", ("Blur behind the app drawer", "Desenfoque tras el cajón de apps"), None),
+        ("HomeMenuBlur", ("Blur behind folders and menus", "Desenfoque tras carpetas y menús"), None),
+        ("HomeMenuCorners", ("Corners of app lists and menus", "Esquinas de listas y menús"), None),
+        ("HomeDots", ("Size of the page dots", "Tamaño de los puntos de página"), None),
+    ]),
+    ("BARS", "Umber", False, ("Status and gesture bars", "Barra de estado y de gestos"), ("Clock, battery, margins and gesture handle", "Reloj, batería, márgenes y línea de gestos"), [
+        ("BarClock", ("Clock position", "Posición del reloj"), None),
+        ("BarClockSize", ("Clock size", "Tamaño del reloj"), None),
+        ("BarIcons", ("Icon size", "Tamaño de los iconos"), None),
+        ("BarSeconds", ("Show seconds", "Mostrar segundos"), ("Uses a little more battery.", "Gasta un poco más de batería.")),
+        ("BarBattery", ("Battery", "Batería"), None),
+        ("BarBatterySize", ("Battery size", "Tamaño de la batería"), None),
+        ("BarPercent", ("Battery percentage", "Porcentaje de batería"), None),
+        ("BarInset", ("Side margin", "Margen lateral"), None),
+        ("BarPulldown", ("Open the control centre with one swipe", "Abrir el centro de control de un gesto"), ("Swipe down from that side of the status bar.", "Desliza hacia abajo desde ese lado de la barra de estado.")),
+        ("BarSleep", ("Double tap to sleep", "Doble toque para apagar la pantalla"), None),
+        ("HandleVisible", ("Show the gesture handle", "Mostrar la línea de gestos"), None),
+        ("HandleWidth", ("Width of the handle", "Ancho de la línea"), None),
+        ("HandleThickness", ("Thickness of the handle", "Grosor de la línea"), None),
+        ("BackSize", ("Size of the back gesture bubble", "Tamaño de la burbuja del gesto atrás"), None),
+        ("BackCorners", ("Corners of the back gesture bubble", "Esquinas de la burbuja del gesto atrás"), None),
+        ("BackArrow", ("Thickness of the back arrow", "Grosor de la flecha atrás"), None),
+    ]),
+]
+
+VALUES = {
+    "Pigment": [("WALLPAPER", "Wallpaper", "Fondo de pantalla"), ("OCHRE", "Ochre", "Ocre"), ("SANGUINE", "Sanguine", "Sanguina"), ("VERDIGRIS", "Verdigris", "Cardenillo"), ("LAPIS", "Lapis lazuli", "Lapislázuli"), ("MALACHITE", "Malachite", "Malaquita"), ("MADDER", "Madder", "Granza"), ("NAPLES", "Naples yellow", "Amarillo de Nápoles"), ("BONE", "Bone", "Hueso"), ("LISA", "Lisa green", "Verde Lisa"), ("CUSTOM", "Your own mix", "Tu mezcla")],
+    "Ground": [("OLIVE", "Olive", "Oliva"), ("UMBER", "Umber", "Sombra"), ("SLATE", "Slate", "Pizarra"), ("WINE", "Wine", "Vino"), ("INK", "Ink", "Tinta")],
+    "PaletteStyle": [("TONAL_SPOT", "Calm", "Serena"), ("VIBRANT", "Vibrant", "Viva"), ("EXPRESSIVE", "Expressive", "Expresiva"), ("SPRITZ", "Faded", "Apagada"), ("FRUIT_SALAD", "Fruit salad", "Macedonia"), ("RAINBOW", "Rainbow", "Arcoíris"), ("MONOCHROMATIC", "Grisaille", "Grisalla")],
+    "GlassTier": [("LITE", "Light", "Ligero"), ("FROSTED", "Frosted", "Esmerilado"), ("LIQUID", "Liquid", "Líquido")],
+    "AngelTypeface": [("SYSTEM", "System", "Sistema"), ("ALEGREYA", "Alegreya", "Alegreya"), ("ALEGREYA_SANS", "Alegreya Sans", "Alegreya Sans"), ("FELL", "Fell", "Fell"), ("FRAKTUR", "Fraktur", "Fraktur"), ("CAVEAT", "Caveat", "Caveat"), ("POSTER", "Poster", "Cartel"), ("PIXEL", "Pixel", "Píxel"), ("OUTFIT", "Outfit", "Outfit")],
+    "LabelWeight": [("REGULAR", "Fine", "Fino"), ("MEDIUM", "Medium", "Medio"), ("BOLD", "Bold", "Grueso")],
+    "TileShape": [("CIRCLE", "Medallion", "Medallón"), ("ARCH", "Arch", "Arco"), ("SQUIRCLE", "Pebble", "Canto rodado"), ("ROUNDED", "Rounded", "Redondeado"), ("SHIELD", "Shield", "Escudo"), ("FLOWER", "Flower", "Flor"), ("HEXAGON", "Hexagon", "Hexágono"), ("LEAF", "Leaf", "Hoja"), ("DROP", "Drop", "Gota")],
+    "TileFill": [("OIL", "Oil", "Óleo"), ("SOLID", "Tempera", "Temple"), ("GRADIENT", "Gradient", "Degradado"), ("GLASS", "Glass", "Cristal"), ("OUTLINE", "Line", "Línea")],
+    "TileIdle": [("FILLED", "Filled", "Rellenos"), ("RING", "Ring", "Anillo"), ("BARE", "Bare", "Desnudos")],
+    "TilePalette": [("ACCENT", "Only the accent", "Solo el acento"), ("COLORFUL", "One each", "Uno para cada uno")],
+    "SliderLayout": [("PILLARS", "Vertical", "Verticales"), ("BARS", "Horizontal", "Horizontales")],
+    "SliderShape": [("ARCH", "Niche", "Hornacina"), ("CAPSULE", "Capsule", "Cápsula"), ("BLOCK", "Block", "Bloque")],
+    "ConnectionLayout": [("PLAQUES", "Plaques", "Placas"), ("MEDALLIONS", "Small tiles", "Botones pequeños")],
+    "ControlModule": [("CONTROLS", "Connections and sliders", "Conexiones y barras"), ("MEDIA", "Media player", "Reproductor"), ("TILES", "Tiles", "Botones")],
+    "IconMask": [("SYSTEM", "System", "Sistema"), ("CIRCLE", "Medallion", "Medallón"), ("SQUIRCLE", "Pebble", "Canto rodado"), ("ARCH", "Arch", "Arco"), ("SHIELD", "Shield", "Escudo"), ("FLOWER", "Flower", "Flor"), ("HEXAGON", "Hexagon", "Hexágono"), ("LEAF", "Leaf", "Hoja"), ("DROP", "Drop", "Gota")],
+    "ClockPosition": [("END", "Right", "Derecha"), ("CENTER", "Center", "Centro"), ("START", "Left", "Izquierda")],
+    "BatteryStyle": [("ICON", "Battery", "Pila"), ("CIRCLE", "Circle", "Círculo"), ("TEXT", "Only text", "Solo texto"), ("DOTTED", "Dotted circle", "Círculo de puntos")],
+    "BatteryPercent": [("HIDDEN", "Hidden", "Oculto"), ("INSIDE", "Inside", "Dentro"), ("BESIDE", "Beside", "Al lado")],
+    "QuickPulldown": [("OFF", "No", "No"), ("RIGHT", "From the right", "Desde la derecha"), ("LEFT", "From the left", "Desde la izquierda")],
+}
+
+STRINGS = [
+    ("app_name", "Angel Studio", "Angel Studio"),
+    ("mascot_name", "Calamardo Lisa, art critic", "Calamardo Lisa, crítico de arte"),
+    ("mascot_short", "Calamardo Lisa", "Calamardo Lisa"),
+    ("settings_summary", "Colors, blur, fonts, control centre, icons and bars", "Colores, desenfoque, tipografías, centro de control, iconos y barras"),
+    ("state_on", "On", "Activado"),
+    ("state_off", "Off", "Desactivado"),
+    ("gallery", "Gallery", "Galería"),
+    ("gallery_discard", "Remove from the gallery", "Quitar de la galería"),
+    ("rooms", "Rooms", "Salas"),
+    ("workbench", "Workbench", "Mesa de trabajo"),
+    ("room_back", "Back", "Volver"),
+    ("room_shuffle", "Surprise me", "Sorpréndeme"),
+    ("room_reset", "Undo my changes in this room", "Deshacer mis cambios en esta sala"),
+    ("room_changed", "Changed by you: %1$d", "Cambiado por ti: %1$d"),
+    ("move_up", "Move up", "Subir"),
+    ("bench_shuffle", "Surprise me", "Sorpréndeme"),
+    ("bench_keep", "Hang in the gallery", "Colgar en la galería"),
+    ("bench_undo", "Previous look", "Estilo anterior"),
+    ("bench_copy", "Copy look", "Copiar estilo"),
+    ("bench_paste", "Paste look", "Pegar estilo"),
+    ("bench_invalid", "The clipboard does not contain a look", "El portapapeles no contiene un estilo"),
+    ("bench_count", "There are about %1$s × 10%2$s different looks.", "Hay unos %1$s × 10%2$s estilos distintos."),
+    ("work_yours", "Yours", "Tuyo"),
+    ("work_lisa", "La Lisa", "La Lisa"),
+    ("work_harbour", "Harbour at night", "Puerto de noche"),
+    ("work_carmine", "Carmine altarpiece", "Retablo carmín"),
+    ("work_glasshouse", "Glasshouse", "Invernadero"),
+    ("work_charcoal", "Charcoal", "Carboncillo"),
+    ("work_codex", "Codex", "Códice"),
+    ("work_arcade", "Arcade", "Recreativa"),
+    ("work_poster", "Poster", "Cartel"),
+    ("work_notebook", "Notebook", "Cuaderno"),
+    ("work_garden", "Garden", "Jardín"),
+    ("paintings", "Paintings", "Cuadros"),
+    ("painting_lisa", "La Lisa", "La Lisa"),
+    ("painting_lisa_dusk", "La Lisa at dusk", "La Lisa al atardecer"),
+    ("painting_valley", "The valley alone", "El valle a solas"),
+    ("painting_dusk", "River at dusk", "Río al atardecer"),
+    ("painting_harbour", "River at night", "Río de noche"),
+    ("painting_morning", "Morning mist", "Niebla de la mañana"),
+    ("painting_hung", "Hung on your wall", "Colgado en tu pared"),
+    ("painting_failed", "The nail did not hold. Try again.", "El clavo no aguantó. Inténtalo otra vez."),
+    ("portrait_title", "La Lisa", "La Lisa"),
+    ("portrait_caption", "Oil on glass. Private collection.", "Óleo sobre cristal. Colección privada."),
+    ("portrait_0", "Three taps to see me. The Louvre charges for this.", "Tres toques para verme. En el Louvre cobran por esto."),
+    ("portrait_1", "Please do not touch the painting.", "Por favor, no toques el cuadro."),
+    ("portrait_2", "You touched the painting.", "Has tocado el cuadro."),
+    ("portrait_3", "I am not smiling. It is the varnish.", "No estoy sonriendo. Es el barniz."),
+    ("portrait_4", "I follow you with my eyes because I do not trust you.", "Te sigo con la mirada porque no me fío de ti."),
+    ("portrait_5", "Five hundred years of art so that you could look at your battery.", "Quinientos años de arte para que mires la batería."),
+    ("portrait_6", "Would you like me to play the clarinet? No? Nobody ever does.", "¿Quieres que toque el clarinete? ¿No? Nunca quiere nadie."),
+    ("portrait_7", "My shift ended an hour ago.", "Mi turno acabó hace una hora."),
+    ("portrait_8", "If you hear laughing, it is the neighbour. Ignore him.", "Si oyes risas, es el vecino. Ignóralo."),
+    ("portrait_9", "You are still here. So am I. What a pity for both of us.", "Sigues aquí. Yo también. Qué pena para los dos."),
+    ("widget_description", "The time, and what Calamardo Lisa thinks of it", "La hora, y lo que opina de ella Calamardo Lisa"),
+    ("widget_date", "EEEE, MMMM d", "EEEE, d 'de' MMMM"),
+    ("widget_night_0", "At this hour only artists are awake. And you.", "A estas horas solo estamos despiertos los artistas. Y tú."),
+    ("widget_night_1", "Go to sleep. I cannot, I am painted with my eyes open.", "Vete a dormir. Yo no puedo, me pintaron con los ojos abiertos."),
+    ("widget_night_2", "Lower the brightness. The varnish hurts.", "Baja el brillo. Me escuece el barniz."),
+    ("widget_morning_0", "Good morning. That is a manner of speaking.", "Buenos días. Es una forma de hablar."),
+    ("widget_morning_1", "Another day at the cash register.", "Otro día en la caja registradora."),
+    ("widget_morning_2", "Too early for so much notification.", "Es muy pronto para tanta notificación."),
+    ("widget_afternoon_0", "You have looked at the time again. It has not changed much.", "Has vuelto a mirar la hora. No ha cambiado mucho."),
+    ("widget_afternoon_1", "Five centuries posing and nobody offers me a chair.", "Cinco siglos posando y nadie me ofrece una silla."),
+    ("widget_afternoon_2", "I was about to practise the clarinet. You have been lucky.", "Iba a ensayar el clarinete. Has tenido suerte."),
+    ("widget_evening_0", "The day is over. Finally, something well done.", "Se acaba el día. Por fin algo bien hecho."),
+    ("widget_evening_1", "If anyone calls, I am not in the painting.", "Si llama alguien, no estoy en el cuadro."),
+    ("widget_evening_2", "Charge the phone. I am not going out in the dark.", "Carga el móvil. A oscuras no poso."),
+    ("preview_light", "Sample brightness", "Brillo de muestra"),
+    ("preview_sound", "Sample volume", "Volumen de muestra"),
+    ("preview_network", "Krusty Krab", "Crustáceo Crujiente"),
+    ("preview_wifi", "Wi-Fi", "Wi-Fi"),
+    ("preview_bluetooth", "Bluetooth", "Bluetooth"),
+    ("preview_data", "Data", "Datos"),
+    ("preview_torch", "Torch", "Linterna"),
+    ("preview_quiet", "Quiet", "Silencio"),
+    ("preview_rotation", "Rotation", "Rotación"),
+    ("preview_night", "Night", "Noche"),
+    ("preview_cast", "Cast", "Enviar"),
+    ("critic_default", "It is my portrait. Naturally it cannot be improved. Go on, ruin it.", "Es mi retrato. Es evidente que no se puede mejorar. Adelante, estropéalo."),
+    ("critic_silence", "I have seen worse. Not often.", "He visto cosas peores. No muchas."),
+    ("critic_stock", "You turned my work off. I expected nothing and I am still let down.", "Has apagado mi obra. No esperaba nada y aun así me decepcionas."),
+    ("critic_no_mascot", "You took me out of the panel. I did not want to be there anyway.", "Me has quitado del panel. Tampoco quería estar ahí."),
+    ("critic_pixel", "Ah, letters made of little squares. How moving.", "Ah, letras hechas de cuadraditos. Qué emotivo."),
+    ("critic_fraktur", "Nobody will be able to read it. At last, true art.", "Nadie va a poder leerlo. Por fin, arte de verdad."),
+    ("critic_capitals", "THERE IS NO NEED TO SHOUT.", "NO HACE FALTA GRITAR."),
+    ("critic_bounce", "It bounces. Like my neighbour. I beg you to stop.", "Rebota. Como mi vecino. Te suplico que pares."),
+    ("critic_no_blur", "Without blur you can see what is behind. That was what it was for.", "Sin desenfoque se ve lo que hay detrás. Para eso estaba."),
+    ("critic_blur", "So much blur that I cannot tell where my studio ends.", "Tanto desenfoque que ya no sé dónde acaba mi estudio."),
+    ("critic_crowded", "Six columns. Is it a panel or the cash register at work?", "Seis columnas. ¿Es un panel o la caja registradora de mi trabajo?"),
+    ("critic_sharp", "Not one curve. You must be great fun at parties.", "Ni una curva. En las fiestas debes de ser la monda."),
+    ("critic_flower", "Little flowers. How daring.", "Florecitas. Qué atrevimiento."),
+    ("critic_glass", "Glass. Of course. Like everybody else.", "Cristal. Cómo no. Como todo el mundo."),
+    ("critic_gradient", "A gradient. Someone has discovered computers.", "Un degradado. Alguien ha descubierto el ordenador."),
+    ("critic_bare", "You have left them bare. Minimalism, or laziness?", "Los has dejado desnudos. ¿Minimalismo o pereza?"),
+    ("critic_icons", "You have cut out every icon. I hope you used the good scissors.", "Has recortado todos los iconos. Espero que con las tijeras buenas."),
+    ("critic_icon_oil", "I have painted every icon by hand. You are welcome. Nobody says it.", "He pintado todos los iconos a mano. De nada. Nadie lo dice nunca."),
+    ("critic_ink", "All black. My clarinet case has more joy in it.", "Todo negro. El estuche de mi clarinete tiene más alegría."),
+    ("critic_lisa", "My green. At least you have taste in models.", "Mi verde. Al menos tienes gusto para los modelos."),
+    ("critic_lapis", "Lapis lazuli used to cost more than gold. You have it for free, and so you use it.", "El lapislázuli costaba más que el oro. Tú lo tienes gratis, y así lo usas."),
+    ("critic_monochrome", "A single color. Very elegant, or you ran out of paint.", "Un solo color. Muy elegante, o te has quedado sin pintura."),
+    ("critic_caveat", "It looks written on the bus.", "Parece escrito en el autobús."),
+    ("critic_thin", "Oil without brush strokes. That is what I call a wall.", "Óleo sin pincelada. Yo a eso lo llamo pared."),
+]
+
+
+def snake(name):
+    return re.sub(r"(?<!^)(?<!_)([A-Z])", r"_\1", name).lower()
+
+
+def escape(text):
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace("'", "\\'")
+
+
+def main():
+    rows = list(STRINGS)
+    for key, _, _, title, summary, options in ROOMS:
+        rows.append((f"room_{key.lower()}", *title))
+        rows.append((f"room_{key.lower()}_summary", *summary))
+        for name, label, note in options:
+            rows.append((f"option_{snake(name)}", *label))
+            if note:
+                rows.append((f"note_{snake(name)}", *note))
+    for enum, values in VALUES.items():
+        rows += [(f"{snake(enum)}_{v.lower()}", en, es) for v, en, es in values]
+    for folder, column in (("values", 1), ("values-es", 2)):
+        body = "".join(f'    <string name="{r[0]}">{escape(r[column])}</string>\n' for r in rows)
+        write(f"res/{folder}/strings.xml", f'<?xml version="1.0" encoding="utf-8"?>\n<!-- Generated by tools/catalogue.py. -->\n<resources>\n{body}</resources>\n')
+
+    options = [o for room in ROOMS for o in room[5]]
+    imports = sorted(["AngelOption", "AngelOptions", *VALUES])
+    rooms = ""
+    for key, pigment, preview, _, _, own in ROOMS:
+        items = "".join(f"            AngelOptions.{o[0]},\n" for o in own)
+        rooms += (
+            f"    {key}(\n        R.string.room_{key.lower()},\n        R.string.room_{key.lower()}_summary,\n"
+            f"        AngelPigments.{pigment},\n        preview = {str(preview).lower()},\n        listOf(\n{items}        ),\n    ),\n"
+        )
+    titles = "".join(f"        AngelOptions.{o[0]} -> R.string.option_{snake(o[0])}\n" for o in options)
+    notes = "".join(f"        AngelOptions.{o[0]} -> R.string.note_{snake(o[0])}\n" for o in options if o[2])
+    labels = "".join(
+        f"        {enum}.{v[0]} -> R.string.{snake(enum)}_{v[0].lower()}\n" for enum, values in VALUES.items() for v in values
+    )
+    write(
+        "src/org/theangelos/studio/StudioCatalogue.kt",
+        f"""/*
+ * Copyright (C) 2026 The Angel OS Project
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+// Generated by tools/catalogue.py.
+
+package org.theangelos.studio
+
+import androidx.annotation.StringRes
+import androidx.compose.ui.graphics.Color
+{"".join(f"import org.theangelos.ui.settings.{i}{chr(10)}" for i in imports)}import org.theangelos.ui.theme.AngelPigments
+
+/** The rooms of Angel Studio and what each of them changes. */
+internal enum class Room(
+    @StringRes val title: Int,
+    @StringRes val summary: Int,
+    val pigment: Color,
+    /** Whether the control centre preview shows what the room does. */
+    val preview: Boolean,
+    val options: List<AngelOption<*>>,
+) {{
+{rooms}}}
+
+@StringRes
+internal fun titleOf(option: AngelOption<*>): Int =
+    when (option) {{
+{titles}        else -> error("Untitled option ${{option.key}}")
+    }}
+
+@StringRes
+internal fun noteOf(option: AngelOption<*>): Int? =
+    when (option) {{
+{notes}        else -> null
+    }}
+
+@StringRes
+internal fun labelOf(value: Enum<*>): Int =
+    when (value) {{
+{labels}        else -> error("Unlabelled value $value")
+    }}
+""",
+    )
+    check(options)
+
+
+def check(options):
+    """Every option and value declared in the framework must be in the tables above."""
+    source = ROOT.parent / "frameworks_angel/ui/src/org/theangelos/ui/settings/AngelOptions.kt"
+    if not source.exists():
+        return
+    text = source.read_text(encoding="utf-8")
+    declared = set(re.findall(r"^    val (\w+) =", text, re.M))
+    missing = declared ^ {o[0] for o in options}
+    assert not missing, f"Options out of step: {missing}"
+    listed = set(re.findall(r"\w+", text[text.index("listOf("):text.index("val combinations")]))
+    assert declared <= listed, f"Not in AngelOptions.all: {declared - listed}"
+    for enum, values in VALUES.items():
+        body = re.search(rf"enum class {enum}\b.*?\{{\n(.*?)\n\}}", text, re.S).group(1)
+        names = re.findall(r"^    ([A-Z][A-Z_]+)\b", body, re.M)
+        assert names == [v[0] for v in values], f"{enum} out of step: {names}"
+
+
+def write(path, text):
+    (ROOT / path).write_text(text, encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    main()

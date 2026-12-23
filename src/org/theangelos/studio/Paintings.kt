@@ -1,0 +1,124 @@
+/*
+ * Copyright (C) 2026 The Angel OS Project
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package org.theangelos.studio
+
+import android.app.WallpaperManager
+import android.content.Context
+import android.graphics.BitmapFactory
+import android.util.Log
+import android.widget.Toast
+import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.io.File
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.theangelos.ui.components.AngelText
+import org.theangelos.ui.theme.AngelTheme
+
+/** The wallpapers painted for the system by vendor/angel/art. */
+private enum class Painting(file: String, @StringRes val title: Int) {
+    LISA("angel_lisa", R.string.painting_lisa),
+    LISA_DUSK("angel_lisa_dusk", R.string.painting_lisa_dusk),
+    VALLEY("angel_valley", R.string.painting_valley),
+    DUSK("angel_dusk", R.string.painting_dusk),
+    HARBOUR("angel_harbour", R.string.painting_harbour),
+    MORNING("angel_morning", R.string.painting_morning);
+
+    val file = File("/product/media/angel/wallpapers/$file.webp")
+
+    fun thumbnail(): ImageBitmap? {
+        val options = BitmapFactory.Options().apply { inSampleSize = 4 }
+        return BitmapFactory.decodeFile(file.path, options)?.asImageBitmap()
+    }
+
+    /** Hangs it on the home and lock screens. Returns whether it worked. */
+    fun hang(context: Context): Boolean =
+        try {
+            val manager = context.getSystemService(WallpaperManager::class.java)
+            file.inputStream().use { manager?.setStream(it) }
+            manager != null
+        } catch (e: IOException) {
+            Log.e("AngelStudio", "Could not hang $file", e)
+            false
+        }
+}
+
+@Composable
+internal fun PaintingRow() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val paintings = remember { Painting.entries.filter { it.file.canRead() } }
+    LazyRow(
+        Modifier.padding(top = 12.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        items(paintings) { painting ->
+            val picture by
+                produceState<ImageBitmap?>(null, painting) {
+                    value = withContext(Dispatchers.IO) { painting.thumbnail() }
+                }
+            Column(
+                Modifier.width(112.dp).clickable(null, null, role = Role.Button) {
+                    scope.launch {
+                        val hung = withContext(Dispatchers.IO) { painting.hang(context) }
+                        val message = if (hung) R.string.painting_hung else R.string.painting_failed
+                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                    }
+                },
+                Arrangement.spacedBy(6.dp),
+            ) {
+                Box(
+                    Modifier.fillMaxWidth()
+                        .height(200.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(AngelTheme.colors.glass)
+                ) {
+                    picture?.let {
+                        Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    }
+                }
+                AngelText(
+                    stringResource(painting.title),
+                    color = AngelTheme.colors.textSecondary,
+                    size = 14.sp,
+                    maxLines = 2,
+                )
+            }
+        }
+    }
+}

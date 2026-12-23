@@ -4,4 +4,12 @@
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
     </style>
+
+    <!-- White with a soft shadow reads on any wallpaper. -->
+    <style name="WidgetText">
+        <item name="android:shadowColor">#99000000</item>
+        <item name="android:shadowDy">2</item>
+        <item name="android:shadowRadius">8</item>
+        <item name="android:textColor">#FFF6EEDA</item>
+    </style>
 </resources>
