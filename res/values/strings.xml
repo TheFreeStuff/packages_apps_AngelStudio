@@ -164,7 +164,7 @@
     <string name="option_text_font">Text of the panel</string>
     <string name="option_lock_font">Lock screen clock</string>
     <string name="option_system_font">Whole system</string>
-    <string name="note_system_font">Apps that bring their own font will not change. Some need to be reopened.</string>
+    <string name="note_system_font">Apps that bring their own font will not change. The others take it when they start, so restart the phone to see it everywhere.</string>
     <string name="option_weight">Weight of the names</string>
     <string name="option_capitals">Names in capitals</string>
     <string name="room_shape">Shape and movement</string>
@@ -185,7 +185,7 @@
     <string name="option_notification_gap">Space between notifications</string>
     <string name="option_notification_opacity">Opacity of notifications</string>
     <string name="option_notification_text">Text size of notifications</string>
-    <string name="option_media_corners">Corners of album covers</string>
+    <string name="option_media_corners">Corners of the music player</string>
     <string name="option_volume_corners">Corners of the volume bar</string>
     <string name="option_volume_width">Width of the volume bar</string>
     <string name="option_volume_height">Height of the volume bar</string>

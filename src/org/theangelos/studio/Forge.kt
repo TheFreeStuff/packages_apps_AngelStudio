@@ -130,22 +130,18 @@ internal object Forge {
         dp("notification_divider_height", style[AngelOptions.NotificationGap])
         dp("notification_shade_content_margin_horizontal", style[AngelOptions.ControlMargin])
         dp("volume_dialog_background_corner_radius", style[AngelOptions.VolumeCorners])
-        dp("volume_dialog_slider_corner_radius", style[AngelOptions.VolumeCorners] * 0.7f)
         dp("volume_dialog_slider_width", style[AngelOptions.VolumeWidth])
         dp("volume_dialog_slider_height", style[AngelOptions.VolumeHeight])
         dp("status_bar_padding_start", style[AngelOptions.BarInset])
         dp("status_bar_padding_end", style[AngelOptions.BarInset])
         dp("navigation_home_handle_width", style[AngelOptions.HandleWidth])
         dp("navigation_handle_radius", style[AngelOptions.HandleThickness] / 2f)
-        dp("qs_media_album_radius", style[AngelOptions.MediaCorners])
         dp("global_actions_corner_radius", style[AngelOptions.DialogCorners])
         dp("status_bar_icon_drawing_size", 15f * style[AngelOptions.BarIcons] / 100f)
 
         fun sp(name: String, value: Number) = put("dimen/$name", Value.Sp(value.toFloat()))
         sp("status_bar_clock_size", style[AngelOptions.BarClockSize])
         val battery = style[AngelOptions.BarBatterySize] / 100f
-        sp("status_bar_battery_icon_height", 13f * battery)
-        sp("status_bar_battery_icon_width", 7.8f * battery)
         sp("status_bar_battery_unified_icon_height", 12f * battery)
         sp("status_bar_battery_unified_icon_width", 20.6f * battery)
 
@@ -165,6 +161,15 @@ internal object Forge {
         for (state in listOf("active", "stretch")) {
             dp("navigation_edge_${state}_edge_corners", roundness)
             dp("navigation_edge_${state}_far_corners", roundness)
+        }
+
+        // The emergency button stays red, but a red that came out of a jar.
+        for (mode in listOf("night", "notnight")) {
+            put(
+                "color/global_actions_lite_emergency_background@$mode",
+                Value.Argb(AngelPigments.Sanguine),
+            )
+            put("color/global_actions_lite_emergency_icon@$mode", Value.Argb(AngelPigments.Chalk))
         }
     }
 
