@@ -90,6 +90,7 @@ internal enum class Room(
             AngelOptions.ControlGap,
             AngelOptions.ControlMargin,
             AngelOptions.ControlMascot,
+            AngelOptions.ControlRemarks,
         ),
     ),
     TILES(
@@ -236,6 +237,7 @@ internal fun titleOf(option: AngelOption<*>): Int =
         AngelOptions.ControlGap -> R.string.option_control_gap
         AngelOptions.ControlMargin -> R.string.option_control_margin
         AngelOptions.ControlMascot -> R.string.option_control_mascot
+        AngelOptions.ControlRemarks -> R.string.option_control_remarks
         AngelOptions.TileForm -> R.string.option_tile_form
         AngelOptions.TileOff -> R.string.option_tile_off
         AngelOptions.TileColumns -> R.string.option_tile_columns
@@ -308,6 +310,7 @@ internal fun noteOf(option: AngelOption<*>): Int? =
         AngelOptions.Tier -> R.string.note_tier
         AngelOptions.ControlEnabled -> R.string.note_control_enabled
         AngelOptions.ControlMargin -> R.string.note_control_margin
+        AngelOptions.ControlRemarks -> R.string.note_control_remarks
         AngelOptions.SystemFont -> R.string.note_system_font
         AngelOptions.LockBig -> R.string.note_lock_big
         AngelOptions.LockDepth -> R.string.note_lock_depth

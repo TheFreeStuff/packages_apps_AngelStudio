@@ -103,7 +103,7 @@ internal fun RoomScreen(room: Room, model: StudioModel, onBack: () -> Unit) {
 }
 
 @Composable
-private fun OptionEditor(option: AngelOption<*>, style: AngelStyle, save: (AngelStyle) -> Unit) {
+internal fun OptionEditor(option: AngelOption<*>, style: AngelStyle, save: (AngelStyle) -> Unit) {
     val title = stringResource(titleOf(option))
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
         when (option) {

@@ -65,6 +65,9 @@
     <string name="brush_broad">Broad brush</string>
     <string name="brush_round">Brush</string>
     <string name="brush_fine">Fine brush</string>
+    <string name="finder_hint">What shall we touch up?</string>
+    <string name="finder_clear">Clear</string>
+    <string name="finder_nothing">I do not paint that. Not yet.</string>
     <string name="painting_hung">Hung on your wall</string>
     <string name="painting_failed">The nail did not hold. Try again.</string>
     <string name="portrait_title">La Lisa</string>
@@ -172,6 +175,8 @@
     <string name="option_control_margin">Side margin</string>
     <string name="note_control_margin">Shared with the notifications.</string>
     <string name="option_control_mascot">Calamardo Lisa in the panel</string>
+    <string name="option_control_remarks">What the critic thinks</string>
+    <string name="note_control_remarks">Next to the portrait, according to the moment.</string>
     <string name="room_tiles">Tiles</string>
     <string name="room_tiles_summary">Shape, size, columns and names</string>
     <string name="option_tile_form">Shape</string>

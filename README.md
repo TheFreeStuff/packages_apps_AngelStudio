@@ -4,6 +4,8 @@ Personalization app of The Angel OS, with an entry on the first page of Settings
 
 `Forge.kt` carries a look to the rest of the system: resource overlays for Android, SystemUI and the launcher, the Material You palette, and settings of Android and LineageOS.
 
+The easel (`EaselActivity`) paints a photo of the user stroke by stroke, following [Hertzmann's algorithm](https://dl.acm.org/doi/10.1145/280814.280951), and offers its colors to the rest of the system. The user can also go around a figure in it: `Figure.kt` finds the real edge near the line, and SystemUI places the clock of the lock screen behind it.
+
 Names and descriptions come from `tools/catalogue.py`, which writes the strings and `StudioCatalogue.kt` and checks that no option is missing.
 
 Part of **The Angel OS**, a custom ROM based on LineageOS 24 (Android 17).

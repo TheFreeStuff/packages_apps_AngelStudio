@@ -65,6 +65,9 @@
     <string name="brush_broad">Brocha</string>
     <string name="brush_round">Pincel</string>
     <string name="brush_fine">Pincel fino</string>
+    <string name="finder_hint">¿Qué retocamos?</string>
+    <string name="finder_clear">Borrar</string>
+    <string name="finder_nothing">Eso no lo pinto. Todavía.</string>
     <string name="painting_hung">Colgado en tu pared</string>
     <string name="painting_failed">El clavo no aguantó. Inténtalo otra vez.</string>
     <string name="portrait_title">La Lisa</string>
@@ -172,6 +175,8 @@
     <string name="option_control_margin">Margen lateral</string>
     <string name="note_control_margin">Compartido con las notificaciones.</string>
     <string name="option_control_mascot">Calamardo Lisa en el panel</string>
+    <string name="option_control_remarks">Lo que opina el crítico</string>
+    <string name="note_control_remarks">Junto a su retrato, según el momento.</string>
     <string name="room_tiles">Botones</string>
     <string name="room_tiles_summary">Forma, tamaño, columnas y nombres</string>
     <string name="option_tile_form">Forma</string>

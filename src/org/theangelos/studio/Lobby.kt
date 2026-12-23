@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,6 +69,7 @@ internal fun Lobby(model: StudioModel, onEnter: (Room) -> Unit) {
     val style = AngelTheme.style
     // He follows the finger with his eyes, wherever it is on the page.
     var gaze by remember { mutableStateOf(Offset.Zero) }
+    var query by rememberSaveable { mutableStateOf("") }
     Column(
         Modifier.fillMaxSize()
             .background(AngelTheme.colors.canvas)
@@ -90,11 +93,21 @@ internal fun Lobby(model: StudioModel, onEnter: (Room) -> Unit) {
                 }
             }
             .statusBarsPadding()
+            .imePadding()
             .verticalScroll(rememberScrollState())
             .navigationBarsPadding()
             .padding(bottom = 24.dp)
     ) {
         Critic(style, gaze)
+        FinderField(
+            query,
+            { query = it },
+            Modifier.padding(start = 20.dp, end = 20.dp, top = 22.dp),
+        )
+        if (query.isNotBlank()) {
+            Findings(query, style, model::save)
+            return@Column
+        }
         Title(stringResource(R.string.gallery), Modifier.padding(start = 20.dp, top = 26.dp))
         GalleryRow(model, style)
         Title(stringResource(R.string.paintings), Modifier.padding(start = 20.dp, top = 26.dp))

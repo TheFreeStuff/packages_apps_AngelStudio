@@ -40,6 +40,7 @@ ROOMS = [
         ("ControlGap", ("Spacing", "Separación"), None),
         ("ControlMargin", ("Side margin", "Margen lateral"), ("Shared with the notifications.", "Compartido con las notificaciones.")),
         ("ControlMascot", ("Calamardo Lisa in the panel", "Calamardo Lisa en el panel"), None),
+        ("ControlRemarks", ("What the critic thinks", "Lo que opina el crítico"), ("Next to the portrait, according to the moment.", "Junto a su retrato, según el momento.")),
     ]),
     ("TILES", "Sanguine", True, ("Tiles", "Botones"), ("Shape, size, columns and names", "Forma, tamaño, columnas y nombres"), [
         ("TileForm", ("Shape", "Forma"), None),
@@ -204,6 +205,9 @@ STRINGS = [
     ("brush_broad", "Broad brush", "Brocha"),
     ("brush_round", "Brush", "Pincel"),
     ("brush_fine", "Fine brush", "Pincel fino"),
+    ("finder_hint", "What shall we touch up?", "¿Qué retocamos?"),
+    ("finder_clear", "Clear", "Borrar"),
+    ("finder_nothing", "I do not paint that. Not yet.", "Eso no lo pinto. Todavía."),
     ("painting_hung", "Hung on your wall", "Colgado en tu pared"),
     ("painting_failed", "The nail did not hold. Try again.", "El clavo no aguantó. Inténtalo otra vez."),
     ("portrait_title", "La Lisa", "La Lisa"),
