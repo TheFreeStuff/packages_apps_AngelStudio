@@ -26,7 +26,7 @@ internal class StudioModel(context: Context) {
     private val preferences = this.context.getSharedPreferences("studio", Context.MODE_PRIVATE)
 
     /** The look before the last wholesale change, so that shuffling is never a one-way trip. */
-    var previous by mutableStateOf<AngelStyle?>(null)
+    var previous by mutableStateOf(read(KEY_PREVIOUS))
         private set
 
     var kept by mutableStateOf(readKept())
@@ -40,9 +40,31 @@ internal class StudioModel(context: Context) {
 
     /** For changes that replace the whole look. */
     fun replace(style: AngelStyle) {
-        previous = AngelStyles.current(context)
+        remember(AngelStyles.current(context))
         save(style)
     }
+
+    /** Several in a row still leave a way back to the look the user had before the first. */
+    fun improvise() {
+        val style = AngelStyles.current(context)
+        if (style != read(KEY_IMPROVISED)) remember(style)
+        val next = style.shuffled()
+        preferences.edit { putString(KEY_IMPROVISED, next.toJson()) }
+        save(next)
+    }
+
+    /** The tile of the control centre may have changed things while the Studio was open. */
+    fun refresh() {
+        previous = read(KEY_PREVIOUS)
+    }
+
+    private fun remember(style: AngelStyle) {
+        previous = style
+        preferences.edit { putString(KEY_PREVIOUS, style.toJson()) }
+    }
+
+    private fun read(key: String): AngelStyle? =
+        preferences.getString(key, null)?.let { AngelStyle.fromJson(it) }
 
     fun keep(style: AngelStyle) {
         if (style !in kept) writeKept(kept + style)
@@ -66,6 +88,8 @@ internal class StudioModel(context: Context) {
 
     companion object {
         private const val KEY_KEPT = "kept"
+        private const val KEY_PREVIOUS = "previous"
+        private const val KEY_IMPROVISED = "improvised"
         private const val KEY_FORGED = "forged"
         private val executor = Executors.newSingleThreadExecutor()
         private val pending = AtomicReference<AngelStyle?>()

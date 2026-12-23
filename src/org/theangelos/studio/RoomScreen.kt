@@ -9,7 +9,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -208,13 +210,14 @@ private fun <E : Enum<E>> ChoiceEditor(
     val perRow = if (option.entries.size == 2 || option.entries.size == 4) 2 else 3
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (row in option.entries.chunked(perRow)) {
-            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+            // As tall as the longest name, which may need two lines.
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), Arrangement.spacedBy(8.dp)) {
                 for (entry in row) {
                     AngelChoice(
                         stringResource(labelOf(entry)),
                         entry == style[option],
                         { save(style.with(option, entry)) },
-                        Modifier.weight(1f),
+                        Modifier.weight(1f).fillMaxHeight(),
                         // Fonts introduce themselves.
                         font = (entry as? AngelTypeface)?.let(::fontFamily) ?: AngelTheme.type.text,
                     )

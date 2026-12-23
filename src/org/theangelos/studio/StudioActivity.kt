@@ -27,11 +27,12 @@ class StudioActivity : ComponentActivity() {
     /** The room asked for by the entry of Settings the user came from. */
     private var requested by mutableStateOf<Room?>(null)
 
+    private val model by lazy { StudioModel(this) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) requested = roomOf(intent)
-        val model = StudioModel(this)
         setContent {
             AngelTheme {
                 var room by rememberSaveable { mutableStateOf<Room?>(null) }
@@ -60,6 +61,11 @@ class StudioActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        model.refresh()
     }
 
     override fun onNewIntent(intent: Intent) {

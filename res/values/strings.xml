@@ -16,6 +16,7 @@
     <string name="room_reset">Undo my changes in this room</string>
     <string name="room_changed">Changed by you: %1$d</string>
     <string name="move_up">Move up</string>
+    <string name="tile_improvise">Improvise</string>
     <string name="bench_shuffle">Surprise me</string>
     <string name="bench_keep">Hang in the gallery</string>
     <string name="bench_undo">Previous look</string>
@@ -84,7 +85,7 @@
     <string name="preview_quiet">Quiet</string>
     <string name="preview_rotation">Rotation</string>
     <string name="preview_night">Night</string>
-    <string name="preview_cast">Cast</string>
+    <string name="preview_plane">Airplane</string>
     <string name="critic_default">It is my portrait. Naturally it cannot be improved. Go on, ruin it.</string>
     <string name="critic_silence">I have seen worse. Not often.</string>
     <string name="critic_stock">You turned my work off. I expected nothing and I am still let down.</string>

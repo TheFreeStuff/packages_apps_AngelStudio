@@ -5,7 +5,6 @@
 
 package org.theangelos.studio
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,12 +28,13 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.android.internal.R as PlatformR
 import org.theangelos.ui.components.AngelIcon
 import org.theangelos.ui.components.AngelPillar
 import org.theangelos.ui.components.AngelPlaque
@@ -164,7 +164,7 @@ private val names =
         R.string.preview_quiet,
         R.string.preview_rotation,
         R.string.preview_night,
-        R.string.preview_cast,
+        R.string.preview_plane,
     )
 
 @Composable
@@ -186,19 +186,25 @@ private fun previewState(index: Int): AngelTileState {
     )
 }
 
-/** Plain marks: the preview is about paint and shapes, not about symbols. */
+private val icons =
+    listOf(
+        PlatformR.drawable.ic_wifi_signal_4,
+        PlatformR.drawable.ic_qs_bluetooth,
+        R.drawable.ic_preview_data,
+        PlatformR.drawable.ic_qs_flashlight,
+        PlatformR.drawable.ic_qs_dnd,
+        PlatformR.drawable.ic_qs_auto_rotate,
+        PlatformR.drawable.ic_qs_night_display_on,
+        PlatformR.drawable.ic_qs_airplane,
+    )
+
 private fun previewIcon(index: Int): AngelIcon = { tint, modifier ->
-    Canvas(modifier) {
-        val stroke = Stroke(size.minDimension * 0.11f)
-        when (index % 3) {
-            0 -> drawCircle(tint, size.minDimension * 0.36f, style = stroke)
-            1 -> drawCircle(tint, size.minDimension * 0.30f)
-            else -> {
-                drawCircle(tint, size.minDimension * 0.38f, style = stroke)
-                drawCircle(tint, size.minDimension * 0.14f)
-            }
-        }
-    }
+    Image(
+        painterResource(icons[index % icons.size]),
+        contentDescription = null,
+        modifier,
+        colorFilter = ColorFilter.tint(tint),
+    )
 }
 
 /** The proportions of a look, without anything to read or touch. For the gallery. */

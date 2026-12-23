@@ -16,6 +16,7 @@
     <string name="room_reset">Deshacer mis cambios en esta sala</string>
     <string name="room_changed">Cambiado por ti: %1$d</string>
     <string name="move_up">Subir</string>
+    <string name="tile_improvise">Improvisar</string>
     <string name="bench_shuffle">Sorpréndeme</string>
     <string name="bench_keep">Colgar en la galería</string>
     <string name="bench_undo">Estilo anterior</string>
@@ -84,7 +85,7 @@
     <string name="preview_quiet">Silencio</string>
     <string name="preview_rotation">Rotación</string>
     <string name="preview_night">Noche</string>
-    <string name="preview_cast">Enviar</string>
+    <string name="preview_plane">Avión</string>
     <string name="critic_default">Es mi retrato. Es evidente que no se puede mejorar. Adelante, estropéalo.</string>
     <string name="critic_silence">He visto cosas peores. No muchas.</string>
     <string name="critic_stock">Has apagado mi obra. No esperaba nada y aun así me decepcionas.</string>
