@@ -28,6 +28,11 @@ import java.util.Locale
 /** The month in a square, with today in a red circle. For the home screen of the iOS UltraTheme. */
 class MonthWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        manager.updateAppWidget(ids, views(context))
+        wakeAtMidnight(context)
+    }
+
+    internal fun views(context: Context): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_month)
         val today = LocalDate.now()
         val locale = context.resources.configuration.locales[0]
@@ -52,8 +57,7 @@ class MonthWidget : AppWidgetProvider() {
                 PendingIntent.FLAG_IMMUTABLE,
             ),
         )
-        manager.updateAppWidget(ids, views)
-        wakeAtMidnight(context)
+        return views
     }
 
     private fun wakeAtMidnight(context: Context) {

@@ -55,9 +55,25 @@ class WeatherWidget : AppWidgetProvider() {
             val almanac = Almanac.of(context)
             val city = almanac.cities.firstOrNull()
             val sky = city?.let { almanac.skies[it.key] }
+            manager.updateAppWidget(ids, views(context, city?.name, sky))
+        }
+
+        /** What the gallery shows: a fine morning, as nobody has chosen a city yet. */
+        internal fun sample(context: Context): RemoteViews {
+            val now = System.currentTimeMillis()
+            val today = Day(now, 2, 12.0, 23.0, 0, now, now, 4.0, 0.0)
+            val zone = java.util.TimeZone.getDefault()
+            val sky =
+                Sky(zone, 21.0, 21.0, 50, 10.0, true, 2, 8.0, 12.0, 0, 1015.0, 20000.0, emptyList(), listOf(today))
+            // The city that names the zone of the phone.
+            val city = zone.id.substringAfterLast('/').replace('_', ' ')
+            return views(context, city, sky)
+        }
+
+        private fun views(context: Context, city: String?, sky: Sky?): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_weather)
             views.setImageViewBitmap(R.id.sky, ground(sky))
-            views.setTextViewText(R.id.city, city?.name ?: context.getString(R.string.weather))
+            views.setTextViewText(R.id.city, city ?: context.getString(R.string.weather))
             views.setTextViewText(R.id.degrees, if (sky == null) "--" else skyDegrees(sky.degrees))
             if (sky != null) {
                 views.setImageViewBitmap(R.id.picture, picture(sky))
@@ -84,7 +100,7 @@ class WeatherWidget : AppWidgetProvider() {
                     PendingIntent.FLAG_IMMUTABLE,
                 ),
             )
-            manager.updateAppWidget(ids, views)
+            return views
         }
 
         private fun ground(sky: Sky?): Bitmap {

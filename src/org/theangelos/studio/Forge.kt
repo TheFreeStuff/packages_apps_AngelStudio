@@ -6,8 +6,10 @@
 package org.theangelos.studio
 
 import android.app.ActivityManager
-import android.content.ContentValues
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
+import android.content.ContentValues
 import android.content.Context
 import android.content.om.FabricatedOverlay
 import android.content.om.OverlayIdentifier
@@ -498,6 +500,28 @@ internal object Forge {
             val packages = context.packageManager
             if (packages.getComponentEnabledSetting(name) == state) continue
             packages.setComponentEnabledSetting(name, state, PackageManager.DONT_KILL_APP)
+        }
+        if (here) showSamples(context)
+    }
+
+    /** What the gallery of the home screen shows of the widgets that need something to tell. */
+    private fun showSamples(context: Context) {
+        val manager = AppWidgetManager.getInstance(context) ?: return
+        val samples =
+            listOf(
+                MonthWidget::class.java to { MonthWidget().views(context) },
+                WeatherWidget::class.java to { WeatherWidget.sample(context) },
+            )
+        for ((widget, views) in samples) {
+            try {
+                manager.setWidgetPreview(
+                    ComponentName(context, widget),
+                    AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN,
+                    views(),
+                )
+            } catch (e: Exception) {
+                Log.w(TAG, "No sample of ${widget.simpleName}", e)
+            }
         }
     }
 
