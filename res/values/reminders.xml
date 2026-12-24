@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The Angel OS Project. SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="reminders">Reminders</string>
+    <string name="reminders_today">Today</string>
+    <string name="reminders_tomorrow">Tomorrow</string>
+    <string name="reminders_scheduled">Scheduled</string>
+    <string name="reminders_all">All</string>
+    <string name="reminders_flagged">Flagged</string>
+    <string name="reminders_completed">Completed</string>
+    <string name="reminders_lists">My Lists</string>
+    <string name="reminders_add_list">Add List</string>
+    <string name="reminders_new_list">New List</string>
+    <string name="reminders_list_name">List Name</string>
+    <string name="reminders_new">New Reminder</string>
+    <string name="reminders_none">No Reminders</string>
+    <string name="reminders_none_done">No Completed Reminders</string>
+    <string name="reminders_mark">Mark as Completed</string>
+    <string name="reminders_hour">Time</string>
+    <string name="reminders_date">Date</string>
+</resources>

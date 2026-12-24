@@ -102,10 +102,13 @@ class StudioActivity : ComponentActivity() {
         val room =
             when (intent?.component?.shortClassName) {
                 ".PanelRoom" -> if (ios) IosRoom.CONTROL else Room.PANEL
+                ".GlassRoom" -> if (ios) IosRoom.GLASS else Room.PANEL
                 ".ColorRoom" -> if (ios) IosRoom.COLOR else Room.COLOR
                 ".NoticesRoom",
                 ".VolumeRoom" -> if (ios) IosRoom.NOTICES else Room.NOTICES
                 ".LockRoom" -> if (ios) IosRoom.LOCK else Room.LOCK
+                ".StandByRoom" -> if (ios) IosRoom.STANDBY else Room.LOCK
+                ".HomeRoom" -> if (ios) IosRoom.HOME else Room.PANEL
                 ".BarsRoom" -> if (ios) IosRoom.BARS else Room.BARS
                 else -> return null
             }

@@ -159,6 +159,8 @@ internal class StudioModel(context: Context) {
                             // Without the stamp it is tried again with the next change.
                             Log.e("AngelStudio", "Could not apply the look to the system", e)
                         }
+                    } else {
+                        Forge.bringAgain(context, next)
                     }
                 }
                 onDone()
@@ -171,7 +173,9 @@ internal class StudioModel(context: Context) {
         private fun stamp(context: Context, style: AngelStyle): String {
             val updated =
                 context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode
-            return "$updated ${Build.TIME}|${style.toJson()}"
+            // Neither the version nor the date have to change from one build to the next.
+            val size = java.io.File(context.applicationInfo.sourceDir).length()
+            return "$updated ${Build.TIME} $size|${style.toJson()}"
         }
     }
 }

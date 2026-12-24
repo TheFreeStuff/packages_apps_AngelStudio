@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The Angel OS Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Always a square, whatever the cell of the home screen measures. -->
+    <FrameLayout
+        android:id="@android:id/background"
+        android:layout_width="152dp"
+        android:layout_height="152dp"
+        android:layout_gravity="top|center_horizontal"
+        android:background="@drawable/widget_card"
+        android:clipToOutline="true">
+
+        <ImageView
+            android:id="@+id/sky"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:scaleType="fitXY"
+            android:src="@drawable/weather_sky" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="15dp">
+
+            <TextView
+                android:id="@+id/city"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="angel-inter"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="@string/weather"
+                android:textColor="#FFFFFFFF"
+                android:textFontWeight="600"
+                android:textSize="15dp" />
+            <TextView
+                android:id="@+id/degrees"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="angel-inter"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:layout_marginTop="1dp"
+                android:text="--"
+                android:textColor="#FFFFFFFF"
+                android:textFontWeight="300"
+                android:textSize="44dp" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <ImageView
+                android:id="@+id/picture"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
+                android:layout_marginBottom="4dp"
+                android:contentDescription="@null" />
+
+            <TextView
+                android:id="@+id/says"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="angel-inter"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFFFF"
+                android:textFontWeight="600"
+                android:textSize="12dp" />
+            <TextView
+                android:id="@+id/range"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="angel-inter"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:layout_marginTop="2dp"
+                android:textColor="#FFFFFFFF"
+                android:textFontWeight="500"
+                android:textSize="12dp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:layout_marginTop="158dp"
+        android:gravity="center"
+        android:text="@string/weather"
+        android:textColor="#FFFFFFFF"
+        android:textFontWeight="500"
+        android:fontFamily="angel-inter"
+        android:textSize="12dp" />
+</FrameLayout>

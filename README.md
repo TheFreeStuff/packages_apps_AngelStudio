@@ -29,3 +29,11 @@ The first page (`Hub.kt`) offers the UltraThemes, declared in `Gallery.kt`. The 
 - **iOS**: `IosStudio.kt`, with the rooms of `IOS_ROOMS` in the same file.
 
 `StudioModel.kt` keeps the last look of each, so that changing themes loses nothing. The daily exhibition and the dice stay inside the one in use.
+
+## Apps of the iOS UltraTheme
+
+`Forge.kt` turns these on with that theme and off with any other.
+
+- **Notes** (`Notes.kt`, `NotesActivity.kt`) and **Reminders** (`Reminders.kt`, `RemindersActivity.kt`) keep everything in files of the app.
+- **Weather** (`Weather.kt`, `WeatherActivity.kt`, `WeatherWidget.kt`) shows the cities that the user adds. It never asks for the location of the phone. The data is by [Open-Meteo.com](https://open-meteo.com/), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); its free service is for non-commercial use.
+- **StandBy** (`StandBy.kt`) is a screen saver. SystemUI starts it when the phone charges on its side.

@@ -3,10 +3,15 @@
     package="org.theangelos.studio">
 
     <uses-permission android:name="android.permission.CHANGE_OVERLAY_PACKAGES" />
+    <uses-permission android:name="android.permission.DEVICE_POWER" />
     <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <uses-permission android:name="android.permission.SET_WALLPAPER_COMPONENT" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="lineageos.permission.WRITE_SETTINGS" />
@@ -61,6 +66,78 @@
             <meta-data android:name="com.android.settings.icon_color_scheme" android:value="orange" />
         </activity>
 
+        <!-- An app of its own, that comes with the iOS UltraTheme and leaves with it. -->
+        <activity
+            android:name=".NotesActivity"
+            android:configChanges="assetsPaths|colorMode|density|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|layoutDirection|locale|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/notes_launcher"
+            android:label="@string/notes"
+            android:launchMode="singleTask"
+            android:taskAffinity="org.theangelos.notes"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".RemindersActivity"
+            android:configChanges="assetsPaths|colorMode|density|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|layoutDirection|locale|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/reminders_launcher"
+            android:label="@string/reminders"
+            android:launchMode="singleTask"
+            android:taskAffinity="org.theangelos.reminders"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".WeatherActivity"
+            android:configChanges="assetsPaths|colorMode|density|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|layoutDirection|locale|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/weather_launcher"
+            android:label="@string/weather"
+            android:launchMode="singleTask"
+            android:taskAffinity="org.theangelos.weather"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".ReminderReceiver"
+            android:exported="false" />
+
+        <!-- For the editor of the lock screen, which is a window of SystemUI. -->
+        <activity
+            android:name=".LockPhotoActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:permission="android.permission.STATUS_BAR_SERVICE"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="org.theangelos.action.PICK_LOCK_PHOTO" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <!-- Shortcuts to the matching rooms from the pages of Settings about the same thing. -->
         <activity-alias
             android:name=".PanelRoom"
@@ -76,6 +153,21 @@
             <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_studio" />
             <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
             <meta-data android:name="com.android.settings.icon_color_scheme" android:value="orange" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".GlassRoom"
+            android:exported="true"
+            android:label="@string/ios_glass"
+            android:targetActivity=".StudioActivity">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.display" />
+            <meta-data android:name="com.android.settings.title" android:resource="@string/ios_glass" />
+            <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ios_glass" />
+            <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
+            <meta-data android:name="com.android.settings.icon_color_scheme" android:value="blue" />
         </activity-alias>
 
         <activity-alias
@@ -158,6 +250,19 @@
             <meta-data android:name="com.android.settings.icon_color_scheme" android:value="orange" />
         </activity-alias>
 
+        <!-- Opened by the row that Settings has for it while the iOS theme is worn. -->
+        <activity-alias
+            android:name=".HomeRoom"
+            android:exported="true"
+            android:label="@string/ios_home"
+            android:targetActivity=".StudioActivity" />
+
+        <activity-alias
+            android:name=".StandByRoom"
+            android:exported="true"
+            android:label="@string/ios_standby"
+            android:targetActivity=".StudioActivity" />
+
         <!-- Only for SystemUI, which places the clock of the lock screen behind the figure. -->
         <provider
             android:name=".FigureProvider"
@@ -214,6 +319,17 @@
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <service
+            android:name=".StandBy"
+            android:exported="true"
+            android:label="@string/ios_standby"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+
+        <service
             android:name=".LivingWallpaper"
             android:directBootAware="true"
             android:exported="true"
@@ -260,6 +376,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_month" />
+        </receiver>
+
+        <receiver
+            android:name=".WeatherWidget"
+            android:exported="false"
+            android:label="@string/weather">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_weather" />
         </receiver>
 
         <receiver

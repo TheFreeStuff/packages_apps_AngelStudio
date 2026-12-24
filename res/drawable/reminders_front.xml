@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The Angel OS Project. SPDX-License-Identifier: Apache-2.0 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FF0088FF" android:pathData="M33,36 m-3.4,0 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0" />
+    <path android:pathData="M33,36 m-5.6,0 a5.6,5.6 0 1,0 11.2,0 a5.6,5.6 0 1,0 -11.2,0" android:strokeColor="#FF0088FF" android:strokeWidth="1.8" />
+    <path android:pathData="M45,36H82" android:strokeColor="#FFC7C7CC" android:strokeLineCap="round" android:strokeWidth="2.4" />
+    <path android:fillColor="#FFFF383C" android:pathData="M33,54 m-3.4,0 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0" />
+    <path android:pathData="M33,54 m-5.6,0 a5.6,5.6 0 1,0 11.2,0 a5.6,5.6 0 1,0 -11.2,0" android:strokeColor="#FFFF383C" android:strokeWidth="1.8" />
+    <path android:pathData="M45,54H82" android:strokeColor="#FFC7C7CC" android:strokeLineCap="round" android:strokeWidth="2.4" />
+    <path android:fillColor="#FFFF8D28" android:pathData="M33,72 m-3.4,0 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0" />
+    <path android:pathData="M33,72 m-5.6,0 a5.6,5.6 0 1,0 11.2,0 a5.6,5.6 0 1,0 -11.2,0" android:strokeColor="#FFFF8D28" android:strokeWidth="1.8" />
+    <path android:pathData="M45,72H82" android:strokeColor="#FFC7C7CC" android:strokeLineCap="round" android:strokeWidth="2.4" />
+</vector>

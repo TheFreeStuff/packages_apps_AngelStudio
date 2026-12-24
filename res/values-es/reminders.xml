@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The Angel OS Project. SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="reminders">Recordatorios</string>
+    <string name="reminders_today">Hoy</string>
+    <string name="reminders_tomorrow">Mañana</string>
+    <string name="reminders_scheduled">Programados</string>
+    <string name="reminders_all">Todos</string>
+    <string name="reminders_flagged">Con indicador</string>
+    <string name="reminders_completed">Terminados</string>
+    <string name="reminders_lists">Mis listas</string>
+    <string name="reminders_add_list">Añadir lista</string>
+    <string name="reminders_new_list">Nueva lista</string>
+    <string name="reminders_list_name">Nombre de la lista</string>
+    <string name="reminders_new">Nuevo recordatorio</string>
+    <string name="reminders_none">No hay recordatorios</string>
+    <string name="reminders_none_done">No hay recordatorios terminados</string>
+    <string name="reminders_mark">Marcar como terminado</string>
+    <string name="reminders_hour">Hora</string>
+    <string name="reminders_date">Fecha</string>
+</resources>

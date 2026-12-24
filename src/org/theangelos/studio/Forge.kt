@@ -7,6 +7,7 @@ package org.theangelos.studio
 
 import android.app.ActivityManager
 import android.content.ContentValues
+import android.content.ComponentName
 import android.content.Context
 import android.content.om.FabricatedOverlay
 import android.content.om.OverlayIdentifier
@@ -19,6 +20,7 @@ import android.net.Uri
 import android.provider.Settings
 import android.util.Log
 import android.util.TypedValue
+import android.widget.TimePicker
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
@@ -78,6 +80,8 @@ internal object Forge {
         class Argb(val value: Color) : Value
 
         class Text(val value: String) : Value
+
+        class Number(val value: Int) : Value
     }
 
     /** Keys are type/name, plus an optional @ and the configuration the value is for. */
@@ -108,6 +112,11 @@ internal object Forge {
         val icons = 22f * style[AngelOptions.BarIcons] / 100f
         put("dimen/status_bar_icon_size", Value.Dp(icons))
         put("dimen/status_bar_icon_size_sp", Value.Sp(icons))
+
+        // The hour is chosen with wheels.
+        if (UltraTheme.of(style) == UltraTheme.IOS) {
+            put("integer/time_picker_mode", Value.Number(TimePicker.MODE_SPINNER))
+        }
 
         val mask = style[AngelOptions.Icons]
         if (mask != IconMask.SYSTEM) {
@@ -336,6 +345,13 @@ internal object Forge {
                         value.value.toArgb(),
                         configuration,
                     )
+                is Value.Number ->
+                    overlay.setResourceValue(
+                        resource,
+                        TypedValue.TYPE_INT_DEC,
+                        value.value,
+                        configuration,
+                    )
                 is Value.Text ->
                     overlay.setResourceValue(
                         resource,
@@ -463,6 +479,28 @@ internal object Forge {
             LockInk.WHITE -> Color.White
         }?.toArgb()
 
+    /** Android takes a while to write down which apps are on, and a sudden restart forgets it. */
+    fun bringAgain(context: Context, style: AngelStyle) =
+        bring(context, UltraTheme.of(style) == UltraTheme.IOS)
+
+    /** The apps that only the iOS UltraTheme brings. */
+    private fun bring(context: Context, here: Boolean) {
+        for (app in
+            listOf(
+                NotesActivity::class.java,
+                RemindersActivity::class.java,
+                WeatherActivity::class.java,
+            )) {
+            val name = ComponentName(context, app)
+            val state =
+                if (here) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            val packages = context.packageManager
+            if (packages.getComponentEnabledSetting(name) == state) continue
+            packages.setComponentEnabledSetting(name, state, PackageManager.DONT_KILL_APP)
+        }
+    }
+
     private fun platformSettings(context: Context, style: AngelStyle, previous: AngelStyle?) {
         val resolver = context.contentResolver
         fun changed(option: AngelOption<*>) =
@@ -496,10 +534,24 @@ internal object Forge {
 
         // Another home screen altogether: dock, library, folders, switcher and movements.
         val ios = if (UltraTheme.of(style) == UltraTheme.IOS) 1 else 0
+        // They have to be there before its home screen looks for them, and until it is gone.
+        if (ios == 1) bring(context, true)
         if (Settings.Secure.getInt(resolver, KEY_HOME_IOS, 0) != ios) {
             Settings.Secure.putInt(resolver, KEY_HOME_IOS, ios)
+            // It is on from the first day there, and nobody else has it.
+            if (ios == 1 || StandBy.isOn(context)) StandBy.turn(context, ios == 1)
             // It would keep the letters of the other theme for as long as it lives.
             context.getSystemService(ActivityManager::class.java)?.forceStopPackage(SETTINGS)
+        }
+
+        // Those who wore it before there was one. Turning it off keeps it as the chosen one.
+        if (ios == 1 && !StandBy.isChosen(context)) StandBy.turn(context, true)
+
+        if (ios != 1) bring(context, false)
+
+        // The glass of the launcher.
+        if (Settings.Secure.getInt(resolver, KEY_HOME_GLASS, 0) != style[AngelOptions.GlassTint]) {
+            Settings.Secure.putInt(resolver, KEY_HOME_GLASS, style[AngelOptions.GlassTint])
         }
 
         // The launcher watches these two and lays itself out again.
@@ -603,6 +655,7 @@ internal object Forge {
 
     private const val KEY_ICON_OIL = "angel_icon_oil"
     private const val KEY_HOME_IOS = "angel_home_ios"
+    private const val KEY_HOME_GLASS = "angel_home_glass"
     private const val KEY_HOME_ICONS = "angel_home_icons"
     private const val KEY_HOME_NAMES = "angel_home_names"
     private const val KEY_LOCK_FONT = "angel_lock_font"

@@ -7,8 +7,14 @@ package org.theangelos.studio
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,6 +40,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -51,8 +58,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -68,6 +78,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.theangelos.ui.components.AngelSwitch
 import org.theangelos.ui.components.AngelText
+import org.theangelos.ui.glass.AngelBackdrop
+import org.theangelos.ui.glass.angelBackdropSource
+import org.theangelos.ui.glass.angelGlass
+import org.theangelos.ui.glass.rememberAngelBackdrop
 import org.theangelos.ui.settings.AngelOption
 import org.theangelos.ui.settings.AngelOptions
 import org.theangelos.ui.settings.AngelStyle
@@ -150,6 +164,10 @@ internal fun IosHome(model: StudioModel, onBack: () -> Unit, onEnter: (IosRoom) 
 internal fun IosRoomScreen(room: IosRoom, model: StudioModel, onBack: () -> Unit) {
     val style = AngelTheme.style
     val base = UltraTheme.IOS.base
+    if (room == IosRoom.GLASS) {
+        GlassPage(model, onBack)
+        return
+    }
     IosPage(stringResource(room.title), stringResource(R.string.theme_ios), onBack) {
         if (room.preview) {
             StudioPreview(Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(300.dp))
@@ -159,6 +177,7 @@ internal fun IosRoomScreen(room: IosRoom, model: StudioModel, onBack: () -> Unit
             Setting(option, style, model::save)
             Spacer(Modifier.height(22.dp))
         }
+        if (room == IosRoom.STANDBY) StandBySetting()
         if (room.options.any { style[it] != base[it] }) {
             Group {
                 Action(R.string.ios_reset) {
@@ -169,6 +188,43 @@ internal fun IosRoomScreen(room: IosRoom, model: StudioModel, onBack: () -> Unit
     }
 }
 
+/** Whether the phone shows a clock while it charges on its side. */
+@Composable
+private fun StandBySetting() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var on by remember { androidx.compose.runtime.mutableStateOf(StandBy.isOn(context)) }
+    val ask =
+        androidx.activity.compose.rememberLauncherForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+        ) {}
+    val title = stringResource(R.string.ios_standby)
+    Group {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AngelText(title, Modifier.weight(1f), size = 17.sp)
+            AngelSwitch(
+                on,
+                {
+                    StandBy.turn(context, it)
+                    on = it
+                    // One of its pages goes through the photos.
+                    if (it) ask.launch(android.Manifest.permission.READ_MEDIA_IMAGES)
+                },
+                title,
+            )
+        }
+    }
+    AngelText(
+        stringResource(R.string.ios_note_standby),
+        Modifier.padding(start = 32.dp, end = 32.dp, top = 8.dp),
+        color = AngelTheme.colors.textSecondary,
+        size = 13.sp,
+    )
+    Spacer(Modifier.height(22.dp))
+}
+
 @Composable
 private fun IosPage(
     title: String,
@@ -176,31 +232,212 @@ private fun IosPage(
     onBack: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val accent = AngelTheme.colors.accent
     Column(Modifier.fillMaxSize().background(page).statusBarsPadding()) {
-        Row(
-            Modifier.clickable(null, null, role = Role.Button, onClick = onBack)
-                .heightIn(min = 48.dp)
-                .padding(horizontal = 14.dp),
-            Arrangement.spacedBy(4.dp),
-            Alignment.CenterVertically,
-        ) {
-            Glyph(R.drawable.ios_back, accent, Modifier.size(20.dp))
-            AngelText(back, color = accent, size = 17.sp)
+        Box(Modifier.fillMaxWidth().height(57.dp).padding(horizontal = 16.dp)) {
+            AngelText(
+                title,
+                Modifier.align(Alignment.Center).padding(horizontal = 56.dp),
+                size = 17.sp,
+                weight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
+            Box(
+                Modifier.align(Alignment.CenterStart)
+                    .size(42.dp)
+                    .shadow(if (AngelTheme.colors.isDark) 0.dp else 5.dp, CircleShape)
+                    .background(card, CircleShape)
+                    .semantics { contentDescription = back }
+                    .clickable(role = Role.Button, onClick = onBack),
+                Alignment.Center,
+            ) {
+                Glyph(R.drawable.ios_back, AngelTheme.colors.textPrimary, Modifier.size(22.dp))
+            }
         }
         Column(
             Modifier.weight(1f)
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(bottom = 30.dp)
+                .padding(top = 10.dp, bottom = 30.dp)
         ) {
+            content()
+        }
+    }
+}
+
+/** How clear the glass of the system is, over something that moves behind it. */
+@Composable
+private fun GlassPage(model: StudioModel, onBack: () -> Unit) {
+    val style = AngelTheme.style
+    val stored = style[AngelOptions.GlassTint]
+    var value by remember(stored) { mutableIntStateOf(stored) }
+    val title = stringResource(R.string.ios_glass)
+    IosPage(title, stringResource(R.string.theme_ios), onBack) {
+        GlassSample(style.with(AngelOptions.GlassTint, value))
+        Spacer(Modifier.height(24.dp))
+        Row(
+            Modifier.padding(horizontal = 16.dp)
+                .fillMaxWidth()
+                .height(56.dp)
+                .background(card, CircleShape)
+                .padding(horizontal = 18.dp),
+            Arrangement.spacedBy(12.dp),
+            Alignment.CenterVertically,
+        ) {
+            Sheets(filled = false)
+            Box(Modifier.weight(1f)) {
+                // Where it stops by itself: clear, half way and tinted.
+                Row(
+                    Modifier.align(Alignment.Center).fillMaxWidth().padding(top = 22.dp, start = 17.dp, end = 17.dp),
+                    Arrangement.SpaceBetween,
+                ) {
+                    repeat(3) { Box(Modifier.size(4.dp).background(fill, CircleShape)) }
+                }
+                Slide(value / 100f, title, {
+                    val next = Math.round(it * 100)
+                    value = listOf(0, 50, 100).firstOrNull { stop -> kotlin.math.abs(stop - next) < 4 } ?: next
+                }) {
+                    model.save(style.with(AngelOptions.GlassTint, value))
+                }
+            }
+            Sheets(filled = true)
+        }
+        AngelText(
+            stringResource(R.string.ios_note_glass_tint),
+            Modifier.padding(start = 32.dp, end = 32.dp, top = 10.dp),
+            color = AngelTheme.colors.textSecondary,
+            size = 13.sp,
+        )
+    }
+}
+
+/** Two sheets one over the other, that let see through or not. */
+@Composable
+private fun Sheets(filled: Boolean) {
+    val ink = AngelTheme.colors.textPrimary
+    val ground = card
+    androidx.compose.foundation.Canvas(Modifier.size(24.dp, 18.dp)) {
+        val sheet = androidx.compose.ui.geometry.Size(size.width * 0.72f, size.height * 0.66f)
+        val round = androidx.compose.ui.geometry.CornerRadius(3.5.dp.toPx())
+        val stroke = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx())
+        val second = androidx.compose.ui.geometry.Offset(size.width - sheet.width, size.height - sheet.height)
+        drawRoundRect(ink, size = sheet, cornerRadius = round, style = stroke)
+        if (filled) {
+            drawRoundRect(ground, second - androidx.compose.ui.geometry.Offset(3f, 3f), sheet, round)
+            drawRoundRect(ink, second, sheet, round)
+        } else {
+            drawRoundRect(ink, second, sheet, round, style = stroke)
+        }
+    }
+}
+
+/** A page that goes by on its own under a bar of glass. */
+@Composable
+private fun GlassSample(style: AngelStyle) {
+    val moving = rememberInfiniteTransition(label = "page")
+    val at by
+        moving.animateFloat(
+            0f,
+            1f,
+            infiniteRepeatable(tween(9000, 900, FastOutSlowInEasing), RepeatMode.Reverse),
+            label = "at",
+        )
+    val backdrop = rememberAngelBackdrop()
+    val dark = AngelTheme.colors.isDark
+    val paper = if (dark) Color(0xFF1C1C1E) else Color(0xFFDFDDD8)
+    Box(
+        Modifier.padding(horizontal = 16.dp)
+            .fillMaxWidth()
+            .height(330.dp)
+            .clip(RoundedCornerShape(26.dp))
+    ) {
+        Column(
+            Modifier.fillMaxSize()
+                .angelBackdropSource(backdrop)
+                .background(paper)
+                .wrapContentHeight(Alignment.Top, unbounded = true)
+                .graphicsLayer { translationY = -at * 330.dp.toPx() }
+        ) {
+            Landscape(0xFF7FB6E8, 0xFFCFE4F5, 0xFF3E6B4A)
             AngelText(
-                title,
-                Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 16.dp),
-                size = 34.sp,
+                stringResource(R.string.ios_sample_title),
+                Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 6.dp),
+                size = 22.sp,
                 weight = FontWeight.Bold,
             )
-            content()
+            AngelText(
+                stringResource(R.string.ios_sample_text),
+                Modifier.padding(start = 20.dp, end = 20.dp, bottom = 18.dp),
+                size = 16.sp,
+            )
+            Landscape(0xFFF2A65A, 0xFFF8DDB0, 0xFF7A3B4E)
+        }
+        Row(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(16.dp),
+            Arrangement.spacedBy(10.dp),
+        ) {
+            Box(Modifier.size(46.dp).sampleGlass(backdrop, style), Alignment.Center) {
+                val ink = AngelTheme.colors.textPrimary
+                androidx.compose.foundation.Canvas(Modifier.size(20.dp, 14.dp)) {
+                    for (n in 0..2) {
+                        val inset = n * 3.2.dp.toPx()
+                        val y = size.height * n / 2
+                        drawLine(
+                            ink,
+                            androidx.compose.ui.geometry.Offset(inset, y),
+                            androidx.compose.ui.geometry.Offset(size.width - inset, y),
+                            2.dp.toPx(),
+                            androidx.compose.ui.graphics.StrokeCap.Round,
+                        )
+                    }
+                }
+            }
+            Row(
+                Modifier.weight(1f).height(46.dp).sampleGlass(backdrop, style).padding(horizontal = 16.dp),
+                Arrangement.spacedBy(8.dp),
+                Alignment.CenterVertically,
+            ) {
+                val ink = AngelTheme.colors.textPrimary
+                androidx.compose.foundation.Canvas(Modifier.size(17.dp)) {
+                    val pen = 2.dp.toPx()
+                    val r = size.width * 0.36f
+                    drawCircle(ink, r, androidx.compose.ui.geometry.Offset(r + pen / 2, r + pen / 2), style = androidx.compose.ui.graphics.drawscope.Stroke(pen))
+                    val from = r * 1.75f + pen / 2
+                    drawLine(ink, androidx.compose.ui.geometry.Offset(from, from), androidx.compose.ui.geometry.Offset(size.width - pen / 2, size.height - pen / 2), pen, androidx.compose.ui.graphics.StrokeCap.Round)
+                }
+                AngelText(stringResource(R.string.ios_sample_search), size = 17.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Modifier.sampleGlass(backdrop: AngelBackdrop, style: AngelStyle): Modifier {
+    val clear = if (AngelTheme.colors.isDark) Color(0x24FFFFFF) else Color(0x2EFFFFFF)
+    val tinted = if (AngelTheme.colors.isDark) Color(0xD9303238) else Color(0xE0F6F7FA)
+    return angelGlass(backdrop, 23.dp, blurRadius = 16.dp, tint = lerp(clear, tinted, style[AngelOptions.GlassTint] / 100f))
+}
+
+/** Hills under the sky, as nobody else's photograph can come with the system. */
+@Composable
+private fun Landscape(high: Long, low: Long, ground: Long) {
+    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(250.dp)) {
+        drawRect(Brush.verticalGradient(listOf(Color(high), Color(low))))
+        drawCircle(Color.White.copy(alpha = 0.85f), 24.dp.toPx(), androidx.compose.ui.geometry.Offset(size.width * 0.74f, size.height * 0.26f))
+        for (n in 0..2) {
+            val top = size.height * (0.52f + n * 0.15f)
+            val hill =
+                androidx.compose.ui.graphics.Path().apply {
+                    moveTo(0f, top + size.height * (0.10f - n * 0.05f))
+                    cubicTo(
+                        size.width * 0.3f, top - size.height * (0.16f - n * 0.08f),
+                        size.width * 0.62f, top + size.height * 0.16f,
+                        size.width, top - size.height * 0.05f * n,
+                    )
+                    lineTo(size.width, size.height)
+                    lineTo(0f, size.height)
+                    close()
+                }
+            drawPath(hill, lerp(Color(low), Color(ground), 0.45f + n * 0.27f))
         }
     }
 }

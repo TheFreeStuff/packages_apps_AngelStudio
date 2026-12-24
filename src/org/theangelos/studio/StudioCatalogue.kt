@@ -21,8 +21,8 @@ import org.theangelos.ui.settings.ControlModule
 import org.theangelos.ui.settings.GlassTier
 import org.theangelos.ui.settings.Ground
 import org.theangelos.ui.settings.IconMask
+import org.theangelos.ui.settings.IslandShow
 import org.theangelos.ui.settings.LabelWeight
-import org.theangelos.ui.settings.LinkSize
 import org.theangelos.ui.settings.LockInk
 import org.theangelos.ui.settings.MediaPigment
 import org.theangelos.ui.settings.PaletteStyle
@@ -242,10 +242,7 @@ internal enum class IosRoom(
         AngelSignals.Cyan,
         preview = true,
         listOf(
-            AngelOptions.Opacity,
-            AngelOptions.Blur,
-            AngelOptions.Veil,
-            AngelOptions.Rim,
+            AngelOptions.GlassTint,
         ),
     ),
     CONTROL(
@@ -255,9 +252,11 @@ internal enum class IosRoom(
         AngelSignals.Graphite,
         preview = true,
         listOf(
-            AngelOptions.Links,
             AngelOptions.ControlVolume,
             AngelOptions.ControlGap,
+            AngelOptions.Blur,
+            AngelOptions.Veil,
+            AngelOptions.Rim,
             AngelOptions.BarPulldown,
             AngelOptions.Haptics,
         ),
@@ -296,9 +295,17 @@ internal enum class IosRoom(
         preview = false,
         listOf(
             AngelOptions.LockFont,
-            AngelOptions.LockColor,
             AngelOptions.LockHeight,
             AngelOptions.LockMedia,
+        ),
+    ),
+    STANDBY(
+        R.string.ios_standby,
+        R.string.ios_standby_summary,
+        R.drawable.ios_standby,
+        AngelSignals.Graphite,
+        preview = false,
+        listOf(
         ),
     ),
     HOME(
@@ -360,6 +367,7 @@ internal enum class IosRoom(
             AngelOptions.BarPercent,
             AngelOptions.BarBatterySize,
             AngelOptions.BarInset,
+            AngelOptions.Island,
             AngelOptions.HandleVisible,
             AngelOptions.HandleWidth,
             AngelOptions.HandleThickness,
@@ -370,13 +378,12 @@ internal enum class IosRoom(
 @StringRes
 internal fun iosTitleOf(option: AngelOption<*>): Int =
     when (option) {
-        AngelOptions.Opacity -> R.string.ios_option_opacity
+        AngelOptions.GlassTint -> R.string.ios_option_glass_tint
+        AngelOptions.ControlVolume -> R.string.ios_option_control_volume
+        AngelOptions.ControlGap -> R.string.ios_option_control_gap
         AngelOptions.Blur -> R.string.ios_option_blur
         AngelOptions.Veil -> R.string.ios_option_veil
         AngelOptions.Rim -> R.string.ios_option_rim
-        AngelOptions.Links -> R.string.ios_option_links
-        AngelOptions.ControlVolume -> R.string.ios_option_control_volume
-        AngelOptions.ControlGap -> R.string.ios_option_control_gap
         AngelOptions.BarPulldown -> R.string.ios_option_bar_pulldown
         AngelOptions.Haptics -> R.string.ios_option_haptics
         AngelOptions.Hue -> R.string.ios_option_hue
@@ -388,7 +395,6 @@ internal fun iosTitleOf(option: AngelOption<*>): Int =
         AngelOptions.TextFont -> R.string.ios_option_text_font
         AngelOptions.Weight -> R.string.ios_option_weight
         AngelOptions.LockFont -> R.string.ios_option_lock_font
-        AngelOptions.LockColor -> R.string.ios_option_lock_color
         AngelOptions.LockHeight -> R.string.ios_option_lock_height
         AngelOptions.LockMedia -> R.string.ios_option_lock_media
         AngelOptions.Icons -> R.string.ios_option_icons
@@ -416,6 +422,7 @@ internal fun iosTitleOf(option: AngelOption<*>): Int =
         AngelOptions.BarPercent -> R.string.ios_option_bar_percent
         AngelOptions.BarBatterySize -> R.string.ios_option_bar_battery_size
         AngelOptions.BarInset -> R.string.ios_option_bar_inset
+        AngelOptions.Island -> R.string.ios_option_island
         AngelOptions.HandleVisible -> R.string.ios_option_handle_visible
         AngelOptions.HandleWidth -> R.string.ios_option_handle_width
         AngelOptions.HandleThickness -> R.string.ios_option_handle_thickness
@@ -425,12 +432,13 @@ internal fun iosTitleOf(option: AngelOption<*>): Int =
 @StringRes
 internal fun iosNoteOf(option: AngelOption<*>): Int? =
     when (option) {
-        AngelOptions.Opacity -> R.string.ios_note_opacity
+        AngelOptions.GlassTint -> R.string.ios_note_glass_tint
         AngelOptions.Blur -> R.string.ios_note_blur
-        AngelOptions.Links -> R.string.ios_note_links
         AngelOptions.BarPulldown -> R.string.ios_note_bar_pulldown
         AngelOptions.SystemTint -> R.string.ios_note_system_tint
         AngelOptions.SystemFont -> R.string.ios_note_system_font
+        AngelOptions.LockHeight -> R.string.ios_note_lock_height
+        AngelOptions.Island -> R.string.ios_note_island
         else -> null
     }
 
@@ -641,9 +649,6 @@ internal fun labelOf(value: Enum<*>): Int =
         TilePalette.COLORFUL -> R.string.tile_palette_colorful
         TilePalette.HARMONY -> R.string.tile_palette_harmony
         TilePalette.SIGNAL -> R.string.tile_palette_signal
-        LinkSize.SMALL -> R.string.link_size_small
-        LinkSize.PILLS -> R.string.link_size_pills
-        LinkSize.LARGE -> R.string.link_size_large
         SliderLayout.PILLARS -> R.string.slider_layout_pillars
         SliderLayout.BARS -> R.string.slider_layout_bars
         SliderShape.ARCH -> R.string.slider_shape_arch
@@ -682,6 +687,9 @@ internal fun labelOf(value: Enum<*>): Int =
         BatteryPercent.HIDDEN -> R.string.battery_percent_hidden
         BatteryPercent.INSIDE -> R.string.battery_percent_inside
         BatteryPercent.BESIDE -> R.string.battery_percent_beside
+        IslandShow.ALWAYS -> R.string.island_show_always
+        IslandShow.ACTIVE -> R.string.island_show_active
+        IslandShow.OFF -> R.string.island_show_off
         QuickPulldown.OFF -> R.string.quick_pulldown_off
         QuickPulldown.RIGHT -> R.string.quick_pulldown_right
         QuickPulldown.LEFT -> R.string.quick_pulldown_left

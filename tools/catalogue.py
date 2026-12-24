@@ -130,16 +130,15 @@ ROOMS = [
 
 # The same for the iOS UltraTheme: glyph, color, preview, name, summary, options.
 IOS_ROOMS = [
-    ("GLASS", "glass", "Cyan", True, ("Liquid Glass", "Liquid Glass"), ("Transparency, blur and edges", "Transparencia, desenfoque y bordes"), [
-        ("Opacity", ("Tint of the glass", "Tinte del cristal"), ("Less is clearer. More is easier to read.", "Menos es más transparente. Más se lee mejor.")),
+    ("GLASS", "glass", "Cyan", True, ("Liquid Glass", "Liquid Glass"), ("From clear to tinted", "De transparente a teñido"), [
+        ("GlassTint", ("Liquid Glass", "Liquid Glass"), ("Clear is more transparent and tinted increases opacity, adding contrast to content and controls.", "Transparente deja ver más lo que hay detrás y teñido aumenta la opacidad, con más contraste para el contenido y los controles.")),
+    ]),
+    ("CONTROL", "control", "Graphite", True, ("Control Center", "Centro de control"), ("Connections, controls and gesture", "Conexiones, controles y gesto"), [
+        ("ControlVolume", ("Volume", "Volumen"), None),
+        ("ControlGap", ("Space between controls", "Espacio entre controles"), None),
         ("Blur", ("Blur", "Desenfoque"), ("At 0 it is off, which also saves battery.", "A 0 se apaga y además ahorra batería.")),
         ("Veil", ("Darken the background", "Oscurecer el fondo"), None),
         ("Rim", ("Brightness of the edges", "Brillo de los bordes"), None),
-    ]),
-    ("CONTROL", "control", "Graphite", True, ("Control Center", "Centro de control"), ("Connections, controls and gesture", "Conexiones, controles y gesto"), [
-        ("Links", ("Connections", "Conexiones"), ("You can also touch + in Control Center and drag their corner.", "También puedes tocar + en el centro de control y estirar su esquina.")),
-        ("ControlVolume", ("Volume", "Volumen"), None),
-        ("ControlGap", ("Space between controls", "Espacio entre controles"), None),
         ("BarPulldown", ("Open with one swipe", "Abrir con un gesto"), ("Swipe down from that corner. The other one opens the notifications.", "Desliza hacia abajo desde esa esquina. La otra abre las notificaciones.")),
         ("Haptics", ("Haptics", "Vibración"), None),
     ]),
@@ -157,9 +156,10 @@ IOS_ROOMS = [
     ]),
     ("LOCK", "lock", "Graphite", False, ("Lock Screen", "Pantalla bloqueada"), ("Clock and music", "Reloj y música"), [
         ("LockFont", ("Font of the clock", "Tipografía del reloj"), None),
-        ("LockColor", ("Color of the clock", "Color del reloj"), None),
-        ("LockHeight", ("Height of the clock", "Altura del reloj"), None),
+        ("LockHeight", ("Height of the clock", "Altura del reloj"), ("Hold the lock screen to change everything else.", "Mantén pulsada la pantalla bloqueada para cambiar todo lo demás.")),
         ("LockMedia", ("Music player", "Reproductor de música"), None),
+    ]),
+    ("STANDBY", "standby", "Graphite", False, ("StandBy", "En reposo"), ("A clock while it charges on its side", "Un reloj mientras carga de lado"), [
     ]),
     ("HOME", "home", "Indigo", False, ("Home Screen", "Pantalla de inicio"), ("Icons, names, App Library and folders", "Iconos, nombres, biblioteca y carpetas"), [
         ("Icons", ("Shape of the icons", "Forma de los iconos"), None),
@@ -193,6 +193,7 @@ IOS_ROOMS = [
         ("BarPercent", ("Battery percentage", "Porcentaje de batería"), None),
         ("BarBatterySize", ("Size of the battery", "Tamaño de la batería"), None),
         ("BarInset", ("Side margin", "Margen lateral"), None),
+        ("Island", ("Dynamic Island", "Dynamic Island"), ("Around the camera, it shows calls, timers, music and charging. Touch and hold it to see more.", "Alrededor de la cámara, muestra llamadas, temporizadores, música y carga. Mantenla pulsada para ver más.")),
         ("HandleVisible", ("Home bar", "Barra de inicio"), None),
         ("HandleWidth", ("Width of the bar", "Ancho de la barra"), None),
         ("HandleThickness", ("Thickness of the bar", "Grosor de la barra"), None),
@@ -215,7 +216,6 @@ VALUES = {
     "TileFill": [("OIL", "Oil", "Óleo"), ("SOLID", "Tempera", "Temple"), ("GRADIENT", "Gradient", "Degradado"), ("GLASS", "Glass", "Cristal"), ("OUTLINE", "Line", "Línea")],
     "TileIdle": [("FILLED", "Filled", "Rellenos"), ("RING", "Ring", "Anillo"), ("BARE", "Bare", "Desnudos")],
     "TilePalette": [("ACCENT", "Only the accent", "Solo el acento"), ("COLORFUL", "One each", "Uno para cada uno"), ("HARMONY", "In harmony", "En armonía"), ("SIGNAL", "Bright signals", "Señales vivas")],
-    "LinkSize": [("SMALL", "One module", "Un módulo"), ("PILLS", "Pills", "Pastillas"), ("LARGE", "Large", "Grandes")],
     "SliderLayout": [("PILLARS", "Vertical", "Verticales"), ("BARS", "Horizontal", "Horizontales")],
     "SliderShape": [("ARCH", "Niche", "Hornacina"), ("CAPSULE", "Capsule", "Cápsula"), ("BLOCK", "Block", "Bloque")],
     "LockInk": [("WALLPAPER", "Wallpaper", "Fondo de pantalla"), ("ACCENT", "The accent", "El acento"), ("CHALK", "Chalk", "Tiza"), ("NAPLES", "Naples yellow", "Amarillo de Nápoles"), ("LISA", "Lisa green", "Verde Lisa"), ("SANGUINE", "Sanguine", "Sanguina"), ("WHITE", "White", "Blanco")],
@@ -226,6 +226,7 @@ VALUES = {
     "ClockPosition": [("END", "Right", "Derecha"), ("CENTER", "Center", "Centro"), ("START", "Left", "Izquierda")],
     "BatteryStyle": [("ICON", "Battery", "Pila"), ("CIRCLE", "Circle", "Círculo"), ("TEXT", "Only text", "Solo texto"), ("DOTTED", "Dotted circle", "Círculo de puntos")],
     "BatteryPercent": [("HIDDEN", "Hidden", "Oculto"), ("INSIDE", "Inside", "Dentro"), ("BESIDE", "Beside", "Al lado")],
+    "IslandShow": [("ALWAYS", "Always", "Siempre"), ("ACTIVE", "When in use", "Cuando se usa"), ("OFF", "Off", "Desactivada")],
     "QuickPulldown": [("OFF", "No", "No"), ("RIGHT", "From the right", "Desde la derecha"), ("LEFT", "From the left", "Desde la izquierda")],
 }
 
@@ -316,7 +317,11 @@ STRINGS = [
     ("theme_open", "Customize", "Personalizar"),
     ("ios_styles", "Styles", "Estilos"),
     ("ios_wallpapers", "Wallpapers", "Fondos"),
+    ("ios_note_standby", "Shows a clock and the month on the whole screen while the phone charges on its side. Swipe to change of face.", "Muestra un reloj y el mes a pantalla completa mientras el móvil carga de lado. Desliza para cambiar de esfera."),
     ("ios_shuffle", "Try another combination", "Probar otra combinación"),
+    ("ios_sample_title", "The lake at first light", "El lago al amanecer"),
+    ("ios_sample_text", "We left before the sun was up. The water was so still that the hills seemed to go on beneath it, and nobody wanted to be the first to speak.", "Salimos antes de que asomara el sol. El agua estaba tan quieta que las colinas parecían seguir por debajo, y nadie quería ser el primero en hablar."),
+    ("ios_sample_search", "Search", "Buscar"),
     ("ios_keep", "Save this style", "Guardar este estilo"),
     ("ios_undo", "Go back to the previous style", "Volver al estilo anterior"),
     ("ios_reset", "Reset", "Restablecer"),

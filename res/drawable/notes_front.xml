@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The Angel OS Project. SPDX-License-Identifier: Apache-2.0 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFCC1F" android:pathData="M0,0h108v39H0z" />
+    <path android:fillColor="#FFE3B106" android:pathData="M0,39h108v1.2H0z" />
+    <path
+        android:pathData="M18,54H90M18,66H90M18,78H90"
+        android:strokeColor="#FFD2D2D0"
+        android:strokeWidth="1.4" />
+    <path
+        android:pathData="M27,45.6h0.01M34.7,45.6h0.01M42.4,45.6h0.01M50.1,45.6h0.01M57.8,45.6h0.01M65.5,45.6h0.01M73.2,45.6h0.01M80.9,45.6h0.01"
+        android:strokeColor="#FFC9C9C6"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.8" />
+</vector>
