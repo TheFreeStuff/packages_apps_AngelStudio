@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The Angel OS Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="moon_title">Moon</string>
+    <string name="moon_about">See the current moon phase and more.</string>
+    <string name="sun_title">Sunrise and Sunset</string>
+    <string name="sun_about">See the upcoming sunrise and sunset for your location.</string>
+    <string name="sun_rise">Sunrise</string>
+    <string name="sun_set">Sunset</string>
+    <string name="sun_rise_at">Sunrise: %1$s</string>
+    <string name="sun_set_at">Sunset: %1$s</string>
+    <string name="moon_illumination">Illumination</string>
+    <string name="moon_rise">Moonrise</string>
+    <string name="moon_set">Moonset</string>
+    <string name="moon_new">New Moon</string>
+    <string name="moon_waxing_crescent">Waxing Crescent</string>
+    <string name="moon_first">First Quarter</string>
+    <string name="moon_waxing_gibbous">Waxing Gibbous</string>
+    <string name="moon_full">Full Moon</string>
+    <string name="moon_waning_gibbous">Waning Gibbous</string>
+    <string name="moon_last">Last Quarter</string>
+    <string name="moon_waning_crescent">Waning Crescent</string>
+</resources>

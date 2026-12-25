@@ -17,6 +17,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,19 +57,7 @@ class StudioActivity : ComponentActivity() {
                     // A look pasted or received may be of the other theme.
                     if (page.theme != null && page.theme != worn) page = Page()
                 }
-                BackHandler(page.depth > 0) { page = page.up() }
-                val motion = AngelTheme.motion
-                AnimatedContent(
-                    page,
-                    transitionSpec = {
-                        val side = if (targetState.depth < initialState.depth) -1 else 1
-                        (slideInHorizontally(motion.settle()) { side * it / 6 } + fadeIn())
-                            .togetherWith(
-                                slideOutHorizontally(motion.settle()) { -side * it / 6 } + fadeOut()
-                            )
-                    },
-                    label = "page",
-                ) { current ->
+                val room: @Composable (Page) -> Unit = { current ->
                     val back = { page = current.up() }
                     val enter = { room: Enum<*> -> page = Page(current.theme, room) }
                     when (val room = current.room) {
@@ -82,6 +71,29 @@ class StudioActivity : ComponentActivity() {
                             }
                     }
                 }
+                if (worn == UltraTheme.IOS) {
+                    Stack(
+                        page,
+                        parent = { if (it.depth > 0) it.up() else null },
+                        depth = { it.depth },
+                        go = { page = it },
+                        content = room,
+                    )
+                    return@AngelTheme
+                }
+                BackHandler(page.depth > 0) { page = page.up() }
+                val motion = AngelTheme.motion
+                AnimatedContent(
+                    page,
+                    transitionSpec = {
+                        val side = if (targetState.depth < initialState.depth) -1 else 1
+                        (slideInHorizontally(motion.settle()) { side * it / 6 } + fadeIn())
+                            .togetherWith(
+                                slideOutHorizontally(motion.settle()) { -side * it / 6 } + fadeOut()
+                            )
+                    },
+                    label = "page",
+                ) { room(it) }
             }
         }
     }

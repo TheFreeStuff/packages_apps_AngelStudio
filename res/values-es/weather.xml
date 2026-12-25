@@ -55,4 +55,32 @@
     <string name="sky_snow">Nieve</string>
     <string name="sky_showers">Chubascos</string>
     <string name="sky_storm">Tormentas</string>
+    <string name="weather_conditions">Condiciones</string>
+    <string name="weather_precipitation">Precipitación</string>
+    <string name="weather_unit">Temperatura (%1$s)</string>
+    <string name="weather_rain_about">Intensidad • Probabilidad</string>
+    <string name="weather_wind_about">Velocidad (%1$s) • Rachas</string>
+    <string name="weather_usual">Medias</string>
+    <string name="weather_usual_high">respecto a la máxima diaria media</string>
+    <string name="weather_usual_mean">Media</string>
+    <string name="weather_highest">Máx.:%1$s</string>
+    <string name="weather_pressure_low">Baja</string>
+    <string name="weather_pressure_high">Alta</string>
+    <string name="weather_moon_rise">Próxima salida</string>
+    <string name="weather_moon_full">Próxima luna llena</string>
+    <string name="weather_air">Calidad del aire</string>
+    <string name="weather_air_good">Buena</string>
+    <string name="weather_air_middle">Moderada</string>
+    <string name="weather_air_some">Mala para grupos sensibles</string>
+    <string name="weather_air_bad">Mala</string>
+    <string name="weather_air_very">Muy mala</string>
+    <string name="weather_air_most">Peligrosa</string>
+    <string name="weather_air_only">El índice de calidad del aire es %1$d.</string>
+    <string name="weather_air_same">El índice de calidad del aire es %1$d, similar al de ayer a esta hora.</string>
+    <string name="weather_air_higher">El índice de calidad del aire es %1$d, superior al de ayer a esta hora.</string>
+    <string name="weather_air_lower">El índice de calidad del aire es %1$d, inferior al de ayer a esta hora.</string>
+    <plurals name="weather_days">
+        <item quantity="one">%d día</item>
+        <item quantity="other">%d días</item>
+    </plurals>
 </resources>

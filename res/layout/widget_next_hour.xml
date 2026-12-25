@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The Angel OS Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/hour_row"
+    android:layout_width="match_parent"
+    android:layout_height="14dp">
+    <TextView
+            android:id="@+id/hour"
+            android:layout_width="28dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical" android:gravity="end"
+            android:ellipsize="end"
+            android:fontFamily="angel-inter"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/widget_grey"
+            android:textFontWeight="500"
+            android:textSize="10.5dp" />
+    <ImageView
+        android:id="@+id/hour_line"
+        android:layout_width="match_parent"
+        android:layout_height="0.5dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="35dp"
+        android:background="@color/widget_grey"
+        android:contentDescription="@null"
+        android:alpha="0.35" />
+</FrameLayout>

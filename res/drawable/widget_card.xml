@@ -3,5 +3,5 @@
      SPDX-License-Identifier: Apache-2.0 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <solid android:color="@color/widget_card" />
-    <corners android:radius="24dp" />
+    <corners android:radius="27dp" />
 </shape>

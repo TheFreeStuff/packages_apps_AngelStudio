@@ -23,7 +23,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,10 +53,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -69,6 +70,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -80,6 +83,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.text.NumberFormat
@@ -92,11 +97,14 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.coroutines.delay
 import org.theangelos.ui.components.AngelText
+import org.theangelos.ui.settings.AngelOptions
+import org.theangelos.ui.settings.AngelTypeface
 import org.theangelos.ui.theme.AngelTheme
+import org.theangelos.ui.theme.BigFigures
 
-private val Soft = Color.White.copy(alpha = 0.6f)
-private val Rain = Color(0xFF7FD4FF)
-private val Sun = Color(0xFFFFD52E)
+internal val Soft = Color.White.copy(alpha = 0.6f)
+internal val Rain = Color(0xFF5AC8FA)
+internal val Sun = Color(0xFFFFD52E)
 
 /** The sky of the cities that were chosen, for the iOS UltraTheme. */
 class WeatherActivity : ComponentActivity() {
@@ -320,31 +328,17 @@ private fun Pages(almanac: Almanac, first: Int, onPage: (Int) -> Unit, onList: (
         Row(
             Modifier.align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 8.dp)
+                .padding(horizontal = 28.dp, vertical = 2.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Spacer(Modifier.width(48.dp))
+            Spacer(Modifier.width(44.dp))
             Box(Modifier.weight(1f), Alignment.Center) {
-                if (cities.size > 1) {
-                    Row(
-                        Modifier.nightGlass().padding(horizontal = 18.dp),
-                        Arrangement.spacedBy(8.dp),
-                        Alignment.CenterVertically,
-                    ) {
-                        for (i in cities.indices) {
-                            Box(
-                                Modifier.size(7.dp)
-                                    .clip(CircleShape)
-                                    .background(Color.White.copy(alpha = if (i == pages.currentPage) 1f else 0.4f))
-                            )
-                        }
-                    }
-                }
+                if (cities.size > 1) Dots(cities.size, pages.currentPage)
             }
             val name = stringResource(R.string.weather_list)
             Box(
-                Modifier.width(48.dp)
+                Modifier.width(44.dp)
                     .nightGlass()
                     .semantics { contentDescription = name }
                     .clickable(role = Role.Button, onClick = onList),
@@ -356,195 +350,142 @@ private fun Pages(almanac: Almanac, first: Int, onPage: (Int) -> Unit, onList: (
     }
 }
 
+/** Seven at the most: the last ones shrink when there are more. */
+@Composable
+private fun Dots(count: Int, now: Int) {
+    val room = minOf(count, 8)
+    val first = (now - room / 2).coerceIn(0, count - room)
+    Row(
+        Modifier.nightGlass().padding(horizontal = 18.dp),
+        Arrangement.spacedBy(8.5.dp),
+        Alignment.CenterVertically,
+    ) {
+        for (i in first until first + room) {
+            val cut = if (first > 0) i - first else 9
+            val end = if (first + room < count) first + room - 1 - i else 9
+            val side = when (minOf(cut, end)) { 0 -> 3.dp; 1 -> 5.5.dp; else -> 8.dp }
+            Box(Modifier.size(8.dp), Alignment.Center) {
+                Box(Modifier.size(side).clip(CircleShape).background(Color.White.copy(alpha = if (i == now) 1f else 0.4f)))
+            }
+        }
+    }
+}
+
+/** How far the cards are from the top when nothing was moved, and how near the names let them get. */
+private val Rest = 297.dp
+private val Near = 86.dp
+
 @Composable
 private fun Heaven(city: City, sky: Sky?, wrong: Boolean) {
     val scroll = rememberScrollState()
-    Column(
-        Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(skyColors(sky)))
-            .statusBarsPadding()
-            .verticalScroll(scroll)
-            .padding(horizontal = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Column(
-            Modifier.padding(top = 44.dp, bottom = 40.dp).graphicsLayer {
-                // It stays behind while the cards come over it.
-                translationY = scroll.value * 0.5f
-                alpha = (1 - scroll.value / 260.dp.toPx()).coerceIn(0f, 1f)
-            },
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            AngelText(city.name, color = Color.White, size = 34.sp, align = TextAlign.Center, maxLines = 1)
+    var view by rememberSaveable { mutableStateOf(Outlook.CONDITIONS) }
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(skyColors(sky))).statusBarsPadding()) {
+        if (sky != null) {
+            Column(
+                Modifier.padding(top = Near)
+                    .fillMaxSize()
+                    .clipToBounds()
+                    .verticalScroll(scroll)
+                    .padding(horizontal = 19.5.dp),
+                Arrangement.spacedBy(10.dp),
+                Alignment.CenterHorizontally,
+            ) {
+                Spacer(Modifier.height(Rest - Near - 10.dp))
+                Highlights(sky)
+                Hourly(sky, view) { view = it }
+                Daily(sky, view)
+                Column { Tiles(sky) }
+                AngelText(
+                    stringResource(R.string.weather_source),
+                    Modifier.padding(top = 12.dp, bottom = 100.dp),
+                    Soft,
+                    13.sp,
+                )
+            }
+        }
+        // The names go up with the cards until they are at the top, and what the cards reach goes out.
+        fun Modifier.over(bottom: Dp) = graphicsLayer {
+            translationY = -minOf(scroll.value.toFloat(), 47.dp.toPx())
+            alpha = ((Rest.toPx() - scroll.value - bottom.toPx() - translationY) / 30.dp.toPx()).coerceIn(0f, 1f)
+        }
+        Box(Modifier.fillMaxWidth(), Alignment.TopCenter) {
             AngelText(
-                if (sky == null) "--" else skyDegrees(sky.degrees),
-                // The sign of the degrees does not count for the middle.
-                Modifier.padding(start = if (sky == null) 0.dp else 18.dp),
+                city.name,
+                Modifier.padding(horizontal = 20.dp).middle(70.dp).graphicsLayer {
+                    translationY = -minOf(scroll.value.toFloat(), 47.dp.toPx())
+                },
                 Color.White,
-                96.sp,
-                FontWeight.ExtraLight,
+                34.sp,
+                align = TextAlign.Center,
                 maxLines = 1,
             )
-            if (sky != null) {
-                AngelText(
-                    stringResource(skyName(sky.code, sky.day)),
-                    color = Color.White.copy(alpha = 0.75f),
-                    size = 20.sp,
-                    weight = FontWeight.Medium,
-                )
-                AngelText(range(sky), color = Color.White, size = 20.sp, weight = FontWeight.Medium)
-            } else if (wrong) {
-                AngelText(stringResource(R.string.weather_wrong), color = Soft, size = 17.sp, align = TextAlign.Center)
+            if (sky == null) {
+                if (wrong) {
+                    AngelText(
+                        stringResource(R.string.weather_wrong),
+                        Modifier.middle(135.dp).padding(horizontal = 40.dp),
+                        Soft,
+                        17.sp,
+                        align = TextAlign.Center,
+                    )
+                }
+                return@Box
             }
+            val name = stringResource(skyName(sky.code, sky.day))
+            AngelText(
+                skyDegrees(sky.degrees),
+                // The sign of the degrees does not count for the middle.
+                Modifier.middle(135.dp).padding(start = 32.dp).over(177.dp),
+                Color.White,
+                101.sp,
+                FontWeight.ExtraLight,
+                maxLines = 1,
+                font = if (AngelTheme.style[AngelOptions.TextFont] == AngelTypeface.INTER) BigFigures else AngelTheme.type.text,
+            )
+            AngelText(name, Modifier.middle(204.dp).over(212.dp), Color.White, 20.sp, FontWeight.Medium)
+            AngelText(range(sky), Modifier.middle(227.dp).over(236.dp), Color.White, 20.sp, FontWeight.Medium)
+            AngelText(
+                "${skyDegrees(sky.degrees)}  |  $name",
+                Modifier.middle(52.dp).graphicsLayer {
+                    alpha = ((scroll.value - 150.dp.toPx()) / 40.dp.toPx()).coerceIn(0f, 1f)
+                },
+                Color.White,
+                20.sp,
+                FontWeight.Medium,
+                maxLines = 1,
+            )
         }
-        if (sky == null) return@Column
-        Hourly(sky)
-        Spacer(Modifier.height(10.dp))
-        Daily(sky)
-        Tiles(sky)
-        AngelText(
-            stringResource(R.string.weather_source),
-            Modifier.padding(top = 22.dp, bottom = 100.dp),
-            Soft,
-            13.sp,
-        )
     }
 }
 
+/** Puts the middle of it at [y], whatever its height. */
+private fun Modifier.middle(y: Dp) =
+    layout { measurable, constraints ->
+        val what = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+        layout(what.width, 0) { what.place(0, y.roundToPx() - what.height / 2) }
+    }
+
 @Composable
-private fun Card(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+private fun Card(
+    title: String,
+    modifier: Modifier = Modifier,
+    mark: WeatherMark? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Column(
         modifier
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(22.dp))
             .background(Color(0x33102A50))
-            .border(0.5.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(24.dp))
+            .border(0.5.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(22.dp))
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        AngelText(title.uppercase(Locale.getDefault()), color = Soft, size = 13.sp, weight = FontWeight.Medium, maxLines = 1)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (mark != null) {
+                Canvas(Modifier.padding(end = 5.dp).size(15.dp)) { paintMark(mark, Soft) }
+            }
+            AngelText(title.uppercase(Locale.getDefault()), color = Soft, size = 13.sp, weight = FontWeight.Medium, maxLines = 1)
+        }
         content()
-    }
-}
-
-@Composable
-private fun Hourly(sky: Sky) {
-    val context = LocalContext.current
-    val now = System.currentTimeMillis()
-    val start = sky.hours.indexOfLast { it.at <= now }.coerceAtLeast(0)
-    val shape =
-        remember(sky) {
-            SimpleDateFormat(if (DateFormat.is24HourFormat(context)) "HH" else "ha", Locale.getDefault()).apply {
-                timeZone = sky.zone
-            }
-        }
-    // The hour at which the sun comes and goes has a place of its own.
-    val turns = sky.days.flatMap { listOf(it.sunrise to true, it.sunset to false) }
-    Card(stringResource(R.string.weather_hourly), Modifier.fillMaxWidth()) {
-        Line(Modifier.padding(top = 8.dp, bottom = 12.dp))
-        Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(24.dp)) {
-            for (i in start until minOf(start + 25, sky.hours.size)) {
-                val hour = sky.hours[i]
-                Moment(
-                    if (i == start) stringResource(R.string.weather_now) else shape.format(Date(hour.at)),
-                    skyDegrees(if (i == start) sky.degrees else hour.degrees),
-                    if (hour.rain >= 10 && isWet(hour.code)) percent(hour.rain) else null,
-                ) {
-                    paintSky(if (i == start) sky.code else hour.code, if (i == start) sky.day else hour.day)
-                }
-                for ((at, rises) in turns) {
-                    if (at > now && at > hour.at && at <= hour.at + 3_600_000) {
-                        Moment(
-                            clock(sky.zone).format(Date(at)),
-                            stringResource(if (rises) R.string.weather_sunrise else R.string.weather_sunset),
-                            null,
-                        ) {
-                            horizon(rises)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Moment(time: String, value: String, rain: String?, picture: DrawScope.() -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        AngelText(time, color = Color.White, size = 15.sp, weight = FontWeight.Medium, maxLines = 1)
-        Column(Modifier.height(50.dp), Arrangement.Center, Alignment.CenterHorizontally) {
-            Canvas(Modifier.size(28.dp), picture)
-            if (rain != null) AngelText(rain, color = Rain, size = 12.sp, weight = FontWeight.SemiBold)
-        }
-        AngelText(value, color = Color.White, size = 20.sp, weight = FontWeight.Medium, maxLines = 1)
-    }
-}
-
-@Composable
-private fun Daily(sky: Sky) {
-    val low = sky.days.minOf { it.low }
-    val high = sky.days.maxOf { it.high }.coerceAtLeast(low + 1)
-    val names = remember(sky) { SimpleDateFormat("EEE", Locale.getDefault()).apply { timeZone = sky.zone } }
-    Card(stringResource(R.string.weather_ten), Modifier.fillMaxWidth()) {
-        sky.days.forEachIndexed { i, day ->
-            Line(Modifier.padding(top = if (i == 0) 8.dp else 0.dp))
-            Row(Modifier.height(54.dp), verticalAlignment = Alignment.CenterVertically) {
-                AngelText(
-                    if (i == 0) stringResource(R.string.weather_today)
-                    else names.format(Date(day.at)).trimEnd('.').replaceFirstChar { it.titlecase(Locale.getDefault()) },
-                    Modifier.width(64.dp),
-                    Color.White,
-                    20.sp,
-                    FontWeight.Medium,
-                    maxLines = 1,
-                )
-                Column(Modifier.width(48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Canvas(Modifier.size(26.dp)) { paintSky(day.code, true) }
-                    if (day.rain >= 10 && isWet(day.code)) {
-                        AngelText(percent(day.rain), color = Rain, size = 12.sp, weight = FontWeight.SemiBold)
-                    }
-                }
-                AngelText(
-                    skyDegrees(day.low),
-                    Modifier.width(50.dp),
-                    Soft,
-                    20.sp,
-                    FontWeight.Medium,
-                    TextAlign.End,
-                    maxLines = 1,
-                )
-                Canvas(Modifier.weight(1f).padding(horizontal = 10.dp).height(5.dp)) {
-                    val round = CornerRadius(size.height / 2)
-                    drawRoundRect(Color(0x33000000), cornerRadius = round)
-                    val from = ((day.low - low) / (high - low)).toFloat() * size.width
-                    val to = ((day.high - low) / (high - low)).toFloat() * size.width
-                    drawRoundRect(
-                        Brush.horizontalGradient(
-                            // One colour for each degree, the same in every row.
-                            List(7) { warmth(low + (high - low) * it / 6) },
-                            0f,
-                            size.width,
-                        ),
-                        Offset(from, 0f),
-                        Size((to - from).coerceAtLeast(size.height), size.height),
-                        round,
-                    )
-                    if (i == 0) {
-                        val at = ((sky.degrees - low) / (high - low)).toFloat().coerceIn(0f, 1f) * size.width
-                        val middle = Offset(at.coerceIn(size.height / 2, size.width - size.height / 2), size.height / 2)
-                        drawCircle(Color(0x66102A50), size.height * 0.95f, middle)
-                        drawCircle(Color.White, size.height * 0.6f, middle)
-                    }
-                }
-                AngelText(
-                    skyDegrees(day.high),
-                    Modifier.width(42.dp),
-                    Color.White,
-                    20.sp,
-                    FontWeight.Medium,
-                    TextAlign.End,
-                    maxLines = 1,
-                )
-            }
-        }
     }
 }
 
@@ -553,21 +494,45 @@ private fun Tiles(sky: Sky) {
     val today = sky.days.first()
     val clock = clock(sky.zone)
     val rises = System.currentTimeMillis() !in today.sunrise..today.sunset
+    sky.air?.let { Air(it.first, it.second) }
+    Card(stringResource(R.string.weather_wind), Modifier.padding(top = 10.dp).fillMaxWidth(), WeatherMark.WIND) {
+        Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                Fact(stringResource(R.string.weather_wind), speed(sky.wind))
+                Line()
+                Fact(stringResource(R.string.weather_gusts), speed(sky.gusts))
+                Line()
+                Fact(stringResource(R.string.weather_from), "${sky.from}° ${rose(sky.from)}")
+            }
+            Box(Modifier.size(108.dp), Alignment.Center) {
+                Canvas(Modifier.fillMaxSize()) { compass(sky.from) }
+                val (number, unit) = speed(sky.wind).split(' ').let { it.first() to it.drop(1).joinToString(" ") }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    AngelText(number, color = Color.White, size = 20.sp, weight = FontWeight.SemiBold, maxLines = 1)
+                    AngelText(unit, color = Color.White, size = 11.sp, maxLines = 1)
+                }
+            }
+        }
+    }
+    MoonCard(sky, clock)
     Pair2(
         {
-            Tile(stringResource(R.string.weather_feels), skyDegrees(sky.feels)) {
-                val more = sky.feels - sky.degrees
+            Tile(
+                if (rises) WeatherMark.SUNRISE else WeatherMark.SUNSET,
+                stringResource(if (rises) R.string.weather_sunrise else R.string.weather_sunset),
+                clock.format(Date(if (rises) nextRise(sky) else today.sunset)),
+            ) {
+                Canvas(Modifier.weight(1f).fillMaxWidth().padding(vertical = 4.dp)) { arc(today) }
                 Foot(
-                    stringResource(
-                        if (more < -1.5) R.string.weather_feels_cold
-                        else if (more > 1.5) R.string.weather_feels_warm
-                        else R.string.weather_feels_same
-                    )
+                    stringResource(if (rises) R.string.weather_sunset else R.string.weather_sunrise) +
+                        ": " +
+                        clock.format(Date(if (rises) today.sunset else nextRise(sky))),
+                    low = false,
                 )
             }
         },
         {
-            Tile(stringResource(R.string.weather_uv), today.uv.roundToInt().toString()) {
+            Tile(WeatherMark.UV, stringResource(R.string.weather_uv), today.uv.roundToInt().toString()) {
                 AngelText(
                     stringResource(
                         when {
@@ -597,35 +562,47 @@ private fun Tiles(sky: Sky) {
             }
         },
     )
-    Card(stringResource(R.string.weather_wind), Modifier.padding(top = 10.dp).fillMaxWidth()) {
-        Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).padding(end = 16.dp)) {
-                Fact(stringResource(R.string.weather_wind), speed(sky.wind))
-                Line()
-                Fact(stringResource(R.string.weather_gusts), speed(sky.gusts))
-                Line()
-                Fact(stringResource(R.string.weather_from), "${sky.from}° ${rose(sky.from)}")
-            }
-            Canvas(Modifier.size(108.dp)) { compass(sky.from) }
-        }
-    }
     Pair2(
         {
-            Tile(
-                stringResource(if (rises) R.string.weather_sunrise else R.string.weather_sunset),
-                clock.format(Date(if (rises) nextRise(sky) else today.sunset)),
-            ) {
-                Canvas(Modifier.weight(1f).fillMaxWidth().padding(vertical = 4.dp)) { arc(today) }
+            Tile(WeatherMark.FEELS, stringResource(R.string.weather_feels), skyDegrees(sky.feels)) {
+                val more = sky.feels - sky.degrees
                 Foot(
-                    stringResource(if (rises) R.string.weather_sunset else R.string.weather_sunrise) +
-                        ": " +
-                        clock.format(Date(if (rises) today.sunset else nextRise(sky))),
-                    low = false,
+                    stringResource(
+                        if (more < -1.5) R.string.weather_feels_cold
+                        else if (more > 1.5) R.string.weather_feels_warm
+                        else R.string.weather_feels_same
+                    )
                 )
             }
         },
         {
-            Tile(stringResource(R.string.weather_rain), water(today.water)) {
+            val usual = sky.usual
+            if (usual == null) {
+                Tile(WeatherMark.USUAL, stringResource(R.string.weather_usual), "--") {}
+            } else {
+                val more = ((today.high - usual) * if (isAmerican) 1.8 else 1.0).roundToInt()
+                Tile(
+                    WeatherMark.USUAL,
+                    stringResource(R.string.weather_usual),
+                    if (more > 0) "+$more°" else "$more°".replace('-', '−'),
+                ) {
+                    AngelText(
+                        stringResource(R.string.weather_usual_high),
+                        color = Color.White,
+                        size = 15.sp,
+                        weight = FontWeight.Medium,
+                        maxLines = 3,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Usual(stringResource(R.string.weather_today), today.high)
+                    Usual(stringResource(R.string.weather_usual_mean), usual)
+                }
+            }
+        },
+    )
+    Pair2(
+        {
+            Tile(WeatherMark.RAIN, stringResource(R.string.weather_rain), water(today.water)) {
                 AngelText(
                     stringResource(R.string.weather_rain_today),
                     color = Color.White,
@@ -635,10 +612,8 @@ private fun Tiles(sky: Sky) {
                 if (today.rain > 0) Foot(percent(today.rain))
             }
         },
-    )
-    Pair2(
         {
-            Tile(stringResource(R.string.weather_sight), sight(sky.sight)) {
+            Tile(WeatherMark.SIGHT, stringResource(R.string.weather_sight), sight(sky.sight)) {
                 Foot(
                     stringResource(
                         if (sky.sight > 9000) R.string.weather_sight_good else R.string.weather_sight_bad
@@ -646,14 +621,133 @@ private fun Tiles(sky: Sky) {
                 )
             }
         },
+    )
+    Pair2(
         {
-            Tile(stringResource(R.string.weather_humidity), percent(sky.humidity)) {
+            Tile(WeatherMark.HUMIDITY, stringResource(R.string.weather_humidity), percent(sky.humidity)) {
                 Foot(stringResource(R.string.weather_dew, skyDegrees(sky.dew)))
             }
         },
+        {
+            Card(
+                stringResource(R.string.weather_pressure),
+                Modifier.fillMaxWidth().height(172.dp),
+                WeatherMark.PRESSURE,
+            ) {
+                Box(Modifier.fillMaxSize(), Alignment.Center) {
+                    Canvas(Modifier.size(116.dp)) { gauge(sky.pressure) }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        AngelText(
+                            NumberFormat.getIntegerInstance().format(sky.pressure.roundToInt()),
+                            color = Color.White,
+                            size = 21.sp,
+                            weight = FontWeight.SemiBold,
+                            maxLines = 1,
+                        )
+                        AngelText("hPa", color = Color.White, size = 14.sp, maxLines = 1)
+                    }
+                    Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp)) {
+                        AngelText(stringResource(R.string.weather_pressure_low), Modifier.weight(1f), Color.White, 13.sp)
+                        AngelText(stringResource(R.string.weather_pressure_high), color = Color.White, size = 13.sp)
+                    }
+                }
+            }
+        },
     )
-    Card(stringResource(R.string.weather_pressure), Modifier.padding(top = 10.dp).fillMaxWidth()) {
-        AngelText("${sky.pressure.roundToInt()} hPa", color = Color.White, size = 30.sp)
+}
+
+@Composable
+private fun Usual(name: String, degrees: Double) {
+    Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        AngelText(name, Modifier.weight(1f), Soft, 15.sp, maxLines = 1)
+        AngelText(
+            stringResource(R.string.weather_highest, skyDegrees(degrees)),
+            color = Color.White,
+            size = 15.sp,
+            weight = FontWeight.SemiBold,
+            maxLines = 1,
+        )
+    }
+}
+
+/** The air, by the scale that goes to 500. */
+@Composable
+private fun Air(now: Int, before: Int?) {
+    Card(stringResource(R.string.weather_air), Modifier.padding(top = 10.dp).fillMaxWidth(), WeatherMark.AIR) {
+        AngelText(now.toString(), Modifier.padding(top = 2.dp), Color.White, 28.sp, maxLines = 1)
+        AngelText(
+            stringResource(
+                when {
+                    now <= 50 -> R.string.weather_air_good
+                    now <= 100 -> R.string.weather_air_middle
+                    now <= 150 -> R.string.weather_air_some
+                    now <= 200 -> R.string.weather_air_bad
+                    now <= 300 -> R.string.weather_air_very
+                    else -> R.string.weather_air_most
+                }
+            ),
+            color = Color.White,
+            size = 20.sp,
+            weight = FontWeight.Medium,
+            maxLines = 1,
+        )
+        Canvas(Modifier.padding(top = 12.dp).fillMaxWidth().height(5.dp)) {
+            drawRoundRect(
+                Brush.horizontalGradient(
+                    0f to Color(0xFF34C759),
+                    0.18f to Color(0xFFFFCC00),
+                    0.30f to Color(0xFFFF8D28),
+                    0.42f to Color(0xFFFF383C),
+                    0.65f to Color(0xFF9B3BC9),
+                    1f to Color(0xFF7A1631),
+                ),
+                cornerRadius = CornerRadius(size.height / 2),
+            )
+            val at = (now / 500f).coerceIn(0.01f, 0.99f) * size.width
+            drawCircle(Color(0x66102A50), size.height * 0.95f, Offset(at, size.height / 2))
+            drawCircle(Color.White, size.height * 0.6f, Offset(at, size.height / 2))
+        }
+        val text =
+            when {
+                before == null -> stringResource(R.string.weather_air_only, now)
+                now - before > 10 -> stringResource(R.string.weather_air_higher, now)
+                before - now > 10 -> stringResource(R.string.weather_air_lower, now)
+                else -> stringResource(R.string.weather_air_same, now)
+            }
+        AngelText(text, Modifier.padding(top = 12.dp), Color.White, 15.sp, maxLines = 3)
+    }
+}
+
+@Composable
+private fun MoonCard(sky: Sky, clock: SimpleDateFormat) {
+    val now = System.currentTimeMillis()
+    val day = 86_400_000L
+    val midnight =
+        remember(sky) {
+            java.time.LocalDate.now(sky.zone.toZoneId()).atStartOfDay(sky.zone.toZoneId()).toInstant().toEpochMilli()
+        }
+    val rise =
+        remember(sky) {
+            (0..2).firstNotNullOfOrNull { Moon.turns(midnight + it * day, sky.latitude, sky.longitude).first?.takeIf { at -> at > now } }
+        }
+    val full = remember(sky) { (0..30).firstOrNull { Moon.name(midnight + it * day) == R.string.moon_full } ?: 0 }
+    Card(stringResource(Moon.name(midnight)), Modifier.padding(top = 10.dp).fillMaxWidth(), WeatherMark.MOON) {
+        Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end = 14.dp)) {
+                Fact(stringResource(R.string.moon_illumination), percent((Moon.phase(now).lit * 100).roundToInt()))
+                Line()
+                Fact(stringResource(R.string.weather_moon_rise), rise?.let { clock.format(Date(it)) } ?: "--")
+                Line()
+                Fact(
+                    stringResource(R.string.weather_moon_full),
+                    if (full == 0) stringResource(R.string.weather_today)
+                    else LocalContext.current.resources.getQuantityString(R.plurals.weather_days, full, full),
+                )
+            }
+            Canvas(Modifier.size(104.dp)) {
+                Moon.paint(drawContext.canvas.nativeCanvas, now, center.x, center.y, size.width * 0.47f, sky.latitude < 0)
+            }
+        }
     }
 }
 
@@ -666,8 +760,8 @@ private fun Pair2(first: @Composable () -> Unit, second: @Composable () -> Unit)
 }
 
 @Composable
-private fun Tile(title: String, value: String, content: @Composable ColumnScope.() -> Unit) {
-    Card(title, Modifier.fillMaxWidth().height(172.dp)) {
+private fun Tile(mark: WeatherMark, title: String, value: String, content: @Composable ColumnScope.() -> Unit) {
+    Card(title, Modifier.fillMaxWidth().height(172.dp), mark) {
         AngelText(value, Modifier.padding(top = 2.dp), Color.White, 32.sp, maxLines = 1)
         content()
     }
@@ -682,26 +776,28 @@ private fun ColumnScope.Foot(text: String, low: Boolean = true) {
 @Composable
 private fun Fact(name: String, value: String) {
     Row(Modifier.height(42.dp), verticalAlignment = Alignment.CenterVertically) {
-        AngelText(name, Modifier.weight(1f), Color.White, 17.sp, maxLines = 1)
-        AngelText(value, color = Soft, size = 17.sp, maxLines = 1)
+        // Some languages need more letters for the same.
+        val size = if (name.length > 17) 14.sp else if (name.length > 15) 15.sp else 17.sp
+        AngelText(name, Modifier.weight(1f), Color.White, size, maxLines = 1)
+        AngelText(value, Modifier.padding(start = 6.dp), Soft, if (name.length > 17) 15.sp else 17.sp, maxLines = 1)
     }
 }
 
 @Composable
-private fun Line(modifier: Modifier = Modifier) {
+internal fun Line(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(0.5.dp).background(Color.White.copy(alpha = 0.2f)))
 }
 
 @Composable
 private fun Modifier.nightGlass() =
-    height(48.dp)
+    height(44.dp)
         .clip(CircleShape)
         .background(Color(0xE62C3448))
         .border(0.7.dp, Color.White.copy(alpha = 0.24f), CircleShape)
 
 // What it says
 
-private fun isWet(code: Int) = code >= 51
+internal fun isWet(code: Int) = code >= 51
 
 internal fun skyName(code: Int, day: Boolean) =
     when (code) {
@@ -719,7 +815,7 @@ internal fun skyName(code: Int, day: Boolean) =
         else -> R.string.sky_storm
     }
 
-private fun percent(value: Int): String = NumberFormat.getPercentInstance().format(value / 100.0)
+internal fun percent(value: Int): String = NumberFormat.getPercentInstance().format(value / 100.0)
 
 private val isAmerican
     get() = Locale.getDefault().country == "US"
@@ -729,7 +825,7 @@ internal fun skyDegrees(celsius: Double): String {
     return "$shown°"
 }
 
-private fun speed(kilometres: Double) =
+internal fun speed(kilometres: Double) =
     if (isAmerican) "${(kilometres * 0.6214).roundToInt()} mph" else "${kilometres.roundToInt()} km/h"
 
 private fun sight(metres: Double) =
@@ -753,7 +849,7 @@ private fun range(sky: Sky): String {
 }
 
 @Composable
-private fun clock(zone: TimeZone): SimpleDateFormat {
+internal fun clock(zone: TimeZone): SimpleDateFormat {
     val hours = DateFormat.is24HourFormat(LocalContext.current)
     return remember(zone, hours) {
         SimpleDateFormat(if (hours) "HH:mm" else "h:mm a", Locale.getDefault()).apply { timeZone = zone }
@@ -765,7 +861,7 @@ private fun nextRise(sky: Sky): Long {
     return sky.days.firstOrNull { it.sunrise > now }?.sunrise ?: sky.days.first().sunrise
 }
 
-private fun warmth(celsius: Double): Color {
+internal fun warmth(celsius: Double): Color {
     val steps =
         listOf(
             -10.0 to Color(0xFF6E8DFF),
@@ -877,7 +973,7 @@ private fun DrawScope.cloud(x: Float, y: Float, scale: Float) {
     drawPath(shape, Color.White)
 }
 
-private fun DrawScope.horizon(rises: Boolean) {
+internal fun DrawScope.horizon(rises: Boolean) {
     val u = size.width / 28
     drawArc(Sun, 180f, 180f, true, Offset(8 * u, 13 * u), Size(12 * u, 12 * u))
     drawLine(Color.White, Offset(3 * u, 21.4f * u), Offset(25 * u, 21.4f * u), 1.8f * u, StrokeCap.Round)
@@ -932,9 +1028,11 @@ private fun DrawScope.compass(from: Int) {
     val way = Math.toRadians(from + 180.0)
     val to = Offset(sin(way).toFloat(), -cos(way).toFloat())
     val side = Offset(-to.y, to.x)
-    val tail = middle - to * (r * 0.72f)
-    val tip = middle + to * (r * 0.78f)
-    drawLine(Color.White, tail, tip - to * (r * 0.14f), 2.5.dp.toPx(), StrokeCap.Round)
+    val tail = middle - to * (r * 0.78f)
+    val tip = middle + to * (r * 0.82f)
+    // The number is in the middle.
+    drawLine(Color.White, tail, middle - to * (r * 0.46f), 2.5.dp.toPx(), StrokeCap.Round)
+    drawLine(Color.White, middle + to * (r * 0.46f), tip - to * (r * 0.14f), 2.5.dp.toPx(), StrokeCap.Round)
     drawCircle(Color.White, r * 0.07f, tail, style = Stroke(2.dp.toPx()))
     val head =
         Path().apply {

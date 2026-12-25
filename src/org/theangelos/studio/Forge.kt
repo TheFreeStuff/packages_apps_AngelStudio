@@ -482,8 +482,34 @@ internal object Forge {
         }?.toArgb()
 
     /** Android takes a while to write down which apps are on, and a sudden restart forgets it. */
-    fun bringAgain(context: Context, style: AngelStyle) =
-        bring(context, UltraTheme.of(style) == UltraTheme.IOS)
+    fun bringAgain(context: Context, style: AngelStyle) {
+        val ios = UltraTheme.of(style) == UltraTheme.IOS
+        icons(context, ios)
+        bring(context, ios)
+    }
+
+    /** The icons of the iOS UltraTheme, one overlay for each app that comes with the system. */
+    private fun icons(context: Context, here: Boolean) {
+        val manager = context.getSystemService(OverlayManager::class.java) ?: return
+        val packages =
+            context.packageManager.getInstalledPackages(PackageManager.PackageInfoFlags.of(0))
+        val transaction = OverlayManagerTransaction.Builder()
+        var count = 0
+        for (one in packages) {
+            if (!one.packageName.startsWith(ICONS)) continue
+            val id = OverlayIdentifier(one.packageName)
+            val info = manager.getOverlayInfo(id, context.user) ?: continue
+            if (info.isEnabled == here) continue
+            transaction.setEnabled(id, here, context.userId)
+            count++
+        }
+        if (count == 0) return
+        try {
+            manager.commit(transaction.build())
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "Could not change the icons", e)
+        }
+    }
 
     /** The apps that only the iOS UltraTheme brings. */
     private fun bring(context: Context, here: Boolean) {
@@ -511,6 +537,10 @@ internal object Forge {
             listOf(
                 MonthWidget::class.java to { MonthWidget().views(context) },
                 WeatherWidget::class.java to { WeatherWidget.sample(context) },
+                SunWidget::class.java to { SunWidget().views(context) },
+                MoonWidget::class.java to { MoonWidget().views(context) },
+                NextWidget::class.java to { NextWidget().views(context) },
+                TodoWidget::class.java to { TodoWidget.views(context) },
             )
         for ((widget, views) in samples) {
             try {
@@ -560,6 +590,7 @@ internal object Forge {
         val ios = if (UltraTheme.of(style) == UltraTheme.IOS) 1 else 0
         // They have to be there before its home screen looks for them, and until it is gone.
         if (ios == 1) bring(context, true)
+        icons(context, ios == 1)
         if (Settings.Secure.getInt(resolver, KEY_HOME_IOS, 0) != ios) {
             Settings.Secure.putInt(resolver, KEY_HOME_IOS, ios)
             // It is on from the first day there, and nobody else has it.
@@ -677,6 +708,7 @@ internal object Forge {
         )
     }
 
+    private const val ICONS = "org.theangelos.icons."
     private const val KEY_ICON_OIL = "angel_icon_oil"
     private const val KEY_HOME_IOS = "angel_home_ios"
     private const val KEY_HOME_GLASS = "angel_home_glass"

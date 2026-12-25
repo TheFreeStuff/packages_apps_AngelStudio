@@ -3,4 +3,6 @@
     <color name="icon_ground">#1E2012</color>
     <!-- The widgets of the iOS UltraTheme. -->
     <color name="widget_card">#FFFFFFFF</color>
+    <color name="widget_ink">#FF000000</color>
+    <color name="widget_grey">#993C3C43</color>
 </resources>

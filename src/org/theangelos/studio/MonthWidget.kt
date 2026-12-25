@@ -29,7 +29,7 @@ import java.util.Locale
 class MonthWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         manager.updateAppWidget(ids, views(context))
-        wakeAtMidnight(context)
+        wakeAtMidnight(context, MonthWidget::class.java)
     }
 
     internal fun views(context: Context): RemoteViews {
@@ -58,27 +58,6 @@ class MonthWidget : AppWidgetProvider() {
             ),
         )
         return views
-    }
-
-    private fun wakeAtMidnight(context: Context) {
-        val again =
-            PendingIntent.getBroadcast(
-                context,
-                0,
-                Intent(context, MonthWidget::class.java)
-                    .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
-                    .putExtra(
-                        AppWidgetManager.EXTRA_APPWIDGET_IDS,
-                        AppWidgetManager.getInstance(context)
-                            .getAppWidgetIds(ComponentName(context, MonthWidget::class.java)),
-                    ),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
-        val midnight =
-            LocalDateTime.now().toLocalDate().plusDays(1).atStartOfDay(ZoneId.systemDefault())
-        context
-            .getSystemService(AlarmManager::class.java)
-            ?.set(AlarmManager.RTC, midnight.toInstant().toEpochMilli() + 1000, again)
     }
 
     private fun draw(today: LocalDate, locale: Locale, ink: Int): Bitmap {
@@ -126,4 +105,32 @@ class MonthWidget : AppWidgetProvider() {
         const val WHITE = 0xFFFFFFFF.toInt()
         const val BLACK = 0xFF000000.toInt()
     }
+}
+
+private const val DAY = 24 * 3600_000L
+
+/** The widgets of [kind] are written again as soon as it is another day, or [within] some time. */
+internal fun wakeAtMidnight(context: Context, kind: Class<out AppWidgetProvider>, within: Long = Long.MAX_VALUE) {
+    val again =
+        PendingIntent.getBroadcast(
+            context,
+            0,
+            Intent(context, kind)
+                .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+                .putExtra(
+                    AppWidgetManager.EXTRA_APPWIDGET_IDS,
+                    AppWidgetManager.getInstance(context)
+                        .getAppWidgetIds(ComponentName(context, kind)),
+                ),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    val midnight =
+        LocalDateTime.now().toLocalDate().plusDays(1).atStartOfDay(ZoneId.systemDefault())
+    context
+        .getSystemService(AlarmManager::class.java)
+        ?.set(
+            AlarmManager.RTC,
+            minOf(midnight.toInstant().toEpochMilli() + 1000, System.currentTimeMillis() + within.coerceAtMost(DAY)),
+            again,
+        )
 }

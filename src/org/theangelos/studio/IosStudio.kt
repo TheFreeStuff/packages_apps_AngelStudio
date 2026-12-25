@@ -7,14 +7,8 @@ package org.theangelos.studio
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -51,6 +45,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -192,38 +187,93 @@ internal fun IosRoomScreen(room: IosRoom, model: StudioModel, onBack: () -> Unit
 @Composable
 private fun StandBySetting() {
     val context = androidx.compose.ui.platform.LocalContext.current
-    var on by remember { androidx.compose.runtime.mutableStateOf(StandBy.isOn(context)) }
+    var on by remember { mutableStateOf(StandBy.isOn(context)) }
     val ask =
         androidx.activity.compose.rememberLauncherForActivityResult(
             androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
         ) {}
-    val title = stringResource(R.string.ios_standby)
+    val memory = remember { context.getSharedPreferences(StandBy.MEMORY, android.content.Context.MODE_PRIVATE) }
     Group {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 11.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            AngelText(title, Modifier.weight(1f), size = 17.sp)
-            AngelSwitch(
-                on,
-                {
-                    StandBy.turn(context, it)
-                    on = it
-                    // One of its pages goes through the photos.
-                    if (it) ask.launch(android.Manifest.permission.READ_MEDIA_IMAGES)
-                },
-                title,
-            )
+        SwitchLine(stringResource(R.string.ios_standby), on) {
+            StandBy.turn(context, it)
+            on = it
+            // One of its pages goes through the photos.
+            if (it) ask.launch(android.Manifest.permission.READ_MEDIA_IMAGES)
         }
     }
+    Note(R.string.ios_note_standby)
+    if (!on) return
+    Label(R.string.ios_standby_off)
+    var off by
+        remember { mutableStateOf(memory.getInt(StandBy.OFF, StandBy.AUTOMATIC)) }
+    val answers =
+        listOf(R.string.ios_standby_automatic, R.string.ios_standby_soon, R.string.ios_standby_never)
+    Group {
+        answers.forEachIndexed { n, answer ->
+            if (n > 0) Divider(16)
+            Row(
+                Modifier.fillMaxWidth()
+                    .clickable {
+                        off = n
+                        memory.edit().putInt(StandBy.OFF, n).apply()
+                    }
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AngelText(stringResource(answer), Modifier.weight(1f), size = 17.sp)
+                if (off == n) {
+                    AngelText("✓", color = Color(0xFF0A84FF), size = 18.sp, weight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+    Note(R.string.ios_note_standby_off)
+    for ((key, name, note) in
+        listOf(
+            Triple(StandBy.NIGHT, R.string.ios_standby_night, R.string.ios_note_standby_night),
+            Triple(StandBy.MOTION, R.string.ios_standby_motion, R.string.ios_note_standby_motion),
+        )) {
+        var value by remember { mutableStateOf(memory.getBoolean(key, true)) }
+        Group {
+            SwitchLine(stringResource(name), value) {
+                value = it
+                memory.edit().putBoolean(key, it).apply()
+            }
+        }
+        Note(note)
+    }
+}
+
+@Composable
+private fun SwitchLine(title: String, on: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AngelText(title, Modifier.weight(1f), size = 17.sp)
+        AngelSwitch(on, onChange, title)
+    }
+}
+
+/** What goes over a group, and under it. */
+@Composable
+private fun Label(text: Int) =
     AngelText(
-        stringResource(R.string.ios_note_standby),
-        Modifier.padding(start = 32.dp, end = 32.dp, top = 8.dp),
+        stringResource(text),
+        Modifier.padding(start = 32.dp, end = 32.dp, bottom = 7.dp),
+        color = AngelTheme.colors.textSecondary,
+        size = 15.sp,
+        weight = FontWeight.SemiBold,
+    )
+
+@Composable
+private fun Note(text: Int) =
+    AngelText(
+        stringResource(text),
+        Modifier.padding(start = 32.dp, end = 32.dp, top = 8.dp, bottom = 22.dp),
         color = AngelTheme.colors.textSecondary,
         size = 13.sp,
     )
-    Spacer(Modifier.height(22.dp))
-}
 
 @Composable
 private fun IosPage(
@@ -270,9 +320,10 @@ private fun GlassPage(model: StudioModel, onBack: () -> Unit) {
     val style = AngelTheme.style
     val stored = style[AngelOptions.GlassTint]
     var value by remember(stored) { mutableIntStateOf(stored) }
+    var touched by remember { mutableStateOf(false) }
     val title = stringResource(R.string.ios_glass)
     IosPage(title, stringResource(R.string.theme_ios), onBack) {
-        GlassSample(style.with(AngelOptions.GlassTint, value))
+        GlassSample(style.with(AngelOptions.GlassTint, value), touched)
         Spacer(Modifier.height(24.dp))
         Row(
             Modifier.padding(horizontal = 16.dp)
@@ -285,14 +336,8 @@ private fun GlassPage(model: StudioModel, onBack: () -> Unit) {
         ) {
             Sheets(filled = false)
             Box(Modifier.weight(1f)) {
-                // Where it stops by itself: clear, half way and tinted.
-                Row(
-                    Modifier.align(Alignment.Center).fillMaxWidth().padding(top = 22.dp, start = 17.dp, end = 17.dp),
-                    Arrangement.SpaceBetween,
-                ) {
-                    repeat(3) { Box(Modifier.size(4.dp).background(fill, CircleShape)) }
-                }
                 Slide(value / 100f, title, {
+                    touched = true
                     val next = Math.round(it * 100)
                     value = listOf(0, 50, 100).firstOrNull { stop -> kotlin.math.abs(stop - next) < 4 } ?: next
                 }) {
@@ -330,24 +375,17 @@ private fun Sheets(filled: Boolean) {
     }
 }
 
-/** A page that goes by on its own under a bar of glass. */
+/** A page under a bar of glass. As soon as the glass is changed it goes up, for words to be under it. */
 @Composable
-private fun GlassSample(style: AngelStyle) {
-    val moving = rememberInfiniteTransition(label = "page")
-    val at by
-        moving.animateFloat(
-            0f,
-            1f,
-            infiniteRepeatable(tween(9000, 900, FastOutSlowInEasing), RepeatMode.Reverse),
-            label = "at",
-        )
+private fun GlassSample(style: AngelStyle, touched: Boolean) {
+    val at by animateFloatAsState(if (touched) 1f else 0f, spring(1f, 21f, 0.0005f), label = "page")
     val backdrop = rememberAngelBackdrop()
     val dark = AngelTheme.colors.isDark
     val paper = if (dark) Color(0xFF1C1C1E) else Color(0xFFDFDDD8)
     Box(
         Modifier.padding(horizontal = 16.dp)
             .fillMaxWidth()
-            .height(330.dp)
+            .height(359.dp)
             .clip(RoundedCornerShape(26.dp))
     ) {
         Column(
@@ -355,27 +393,35 @@ private fun GlassSample(style: AngelStyle) {
                 .angelBackdropSource(backdrop)
                 .background(paper)
                 .wrapContentHeight(Alignment.Top, unbounded = true)
-                .graphicsLayer { translationY = -at * 330.dp.toPx() }
+                .graphicsLayer { translationY = -at * 105.dp.toPx() }
         ) {
-            Landscape(0xFF7FB6E8, 0xFFCFE4F5, 0xFF3E6B4A)
+            Landscape(0xFF7FB6E8, 0xFFCFE4F5, 0xFF3E6B4A, 320)
             AngelText(
                 stringResource(R.string.ios_sample_title),
-                Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 6.dp),
-                size = 22.sp,
+                Modifier.padding(start = 14.dp, end = 14.dp, top = 22.dp, bottom = 3.dp),
+                size = 24.sp,
                 weight = FontWeight.Bold,
+                maxLines = 1,
+            )
+            AngelText(
+                stringResource(R.string.ios_sample_place),
+                Modifier.padding(start = 14.dp, end = 14.dp, bottom = 9.dp),
+                color = AngelTheme.colors.textSecondary,
+                size = 22.sp,
+                maxLines = 1,
             )
             AngelText(
                 stringResource(R.string.ios_sample_text),
-                Modifier.padding(start = 20.dp, end = 20.dp, bottom = 18.dp),
-                size = 16.sp,
+                Modifier.padding(start = 14.dp, end = 14.dp, bottom = 60.dp),
+                size = 15.5.sp,
+                weight = FontWeight.Medium,
             )
-            Landscape(0xFFF2A65A, 0xFFF8DDB0, 0xFF7A3B4E)
         }
         Row(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(16.dp),
-            Arrangement.spacedBy(10.dp),
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(18.dp),
+            Arrangement.spacedBy(9.dp),
         ) {
-            Box(Modifier.size(46.dp).sampleGlass(backdrop, style), Alignment.Center) {
+            Box(Modifier.size(43.dp).sampleGlass(backdrop, style), Alignment.Center) {
                 val ink = AngelTheme.colors.textPrimary
                 androidx.compose.foundation.Canvas(Modifier.size(20.dp, 14.dp)) {
                     for (n in 0..2) {
@@ -392,7 +438,7 @@ private fun GlassSample(style: AngelStyle) {
                 }
             }
             Row(
-                Modifier.weight(1f).height(46.dp).sampleGlass(backdrop, style).padding(horizontal = 16.dp),
+                Modifier.weight(1f).height(43.dp).sampleGlass(backdrop, style).padding(horizontal = 16.dp),
                 Arrangement.spacedBy(8.dp),
                 Alignment.CenterVertically,
             ) {
@@ -419,8 +465,8 @@ private fun Modifier.sampleGlass(backdrop: AngelBackdrop, style: AngelStyle): Mo
 
 /** Hills under the sky, as nobody else's photograph can come with the system. */
 @Composable
-private fun Landscape(high: Long, low: Long, ground: Long) {
-    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(250.dp)) {
+private fun Landscape(high: Long, low: Long, ground: Long, tall: Int) {
+    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(tall.dp)) {
         drawRect(Brush.verticalGradient(listOf(Color(high), Color(low))))
         drawCircle(Color.White.copy(alpha = 0.85f), 24.dp.toPx(), androidx.compose.ui.geometry.Offset(size.width * 0.74f, size.height * 0.26f))
         for (n in 0..2) {

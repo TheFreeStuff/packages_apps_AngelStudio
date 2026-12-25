@@ -13,6 +13,8 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.net.Uri
 import android.util.AtomicFile
 import androidx.compose.runtime.getValue
@@ -33,7 +35,72 @@ internal data class Reminder(
     val timed: Boolean = false,
     val flagged: Boolean = false,
     val done: Long = 0,
-)
+    val notes: String = "",
+    val url: String = "",
+    /** It sounds as an alarm, even with the phone silenced. */
+    val urgent: Boolean = false,
+    /** How often it comes back: one of [REPEATS], 0 for never. */
+    val repeats: Int = 0,
+    /** The last day that it may come back, or 0 for always. */
+    val until: Long = 0,
+    /** How many minutes before it is told as well: one of [EARLY]. */
+    val early: Int = 0,
+    val tags: List<String> = emptyList(),
+    /** The one it is a part of, or 0. */
+    val parent: Long = 0,
+) {
+    /** The one that follows it, or null if there are no more. */
+    fun again(): Reminder? {
+        if (repeats == 0 || due == 0L) return null
+        val next = next()
+        // The whole of the last day counts.
+        return if (until != 0L && next >= until + 86_400_000L) null
+        else copy(id = System.currentTimeMillis(), due = next, done = 0)
+    }
+
+    /** When it comes back after [due], always later than now. */
+    fun next(): Long {
+        val at = java.util.Calendar.getInstance()
+        val now = at.timeInMillis
+        at.timeInMillis = due
+        fun step(field: Int, many: Int) {
+            do at.add(field, many) while (at.timeInMillis <= now)
+        }
+        fun rests() =
+            at.get(java.util.Calendar.DAY_OF_WEEK).let {
+                it == java.util.Calendar.SATURDAY || it == java.util.Calendar.SUNDAY
+            }
+        when (repeats) {
+            1 -> step(java.util.Calendar.DAY_OF_YEAR, 1)
+            2 -> do step(java.util.Calendar.DAY_OF_YEAR, 1) while (rests())
+            3 -> do step(java.util.Calendar.DAY_OF_YEAR, 1) while (!rests())
+            4 -> step(java.util.Calendar.DAY_OF_YEAR, 7)
+            5 -> step(java.util.Calendar.DAY_OF_YEAR, 14)
+            6 -> step(java.util.Calendar.MONTH, 1)
+            7 -> step(java.util.Calendar.MONTH, 3)
+            8 -> step(java.util.Calendar.MONTH, 6)
+            else -> step(java.util.Calendar.YEAR, 1)
+        }
+        return at.timeInMillis
+    }
+}
+
+internal val REPEATS =
+    listOf(
+        R.string.reminders_never, R.string.reminders_daily, R.string.reminders_weekdays,
+        R.string.reminders_weekends, R.string.reminders_weekly, R.string.reminders_biweekly,
+        R.string.reminders_monthly, R.string.reminders_three_months, R.string.reminders_six_months,
+        R.string.reminders_yearly,
+    )
+
+/** In minutes, with their names. */
+internal val EARLY =
+    listOf(
+        0 to R.string.reminders_no_one, 5 to R.string.reminders_early_5, 15 to R.string.reminders_early_15,
+        30 to R.string.reminders_early_30, 60 to R.string.reminders_early_hour, 120 to R.string.reminders_early_hours,
+        1440 to R.string.reminders_early_day, 2880 to R.string.reminders_early_days,
+        10080 to R.string.reminders_early_week, 43200 to R.string.reminders_early_month,
+    )
 
 internal data class ReminderList(val id: Long, val name: String, val color: Int)
 
@@ -74,6 +141,14 @@ internal class Agenda private constructor(private val context: Context) {
                             it.optBoolean("timed"),
                             it.optBoolean("flagged"),
                             it.optLong("done"),
+                            it.optString("notes"),
+                            it.optString("url"),
+                            it.optBoolean("urgent"),
+                            it.optInt("repeats"),
+                            it.optLong("until"),
+                            it.optInt("early"),
+                            it.optJSONArray("tags")?.let { tags -> List(tags.length(), tags::getString) }.orEmpty(),
+                            it.optLong("parent"),
                         )
                     }
                     // One that was being written when the app ended.
@@ -105,6 +180,14 @@ internal class Agenda private constructor(private val context: Context) {
                         .put("timed", it.timed)
                         .put("flagged", it.flagged)
                         .put("done", it.done)
+                        .put("notes", it.notes)
+                        .put("url", it.url)
+                        .put("urgent", it.urgent)
+                        .put("repeats", it.repeats)
+                        .put("until", it.until)
+                        .put("early", it.early)
+                        .put("tags", JSONArray(it.tags))
+                        .put("parent", it.parent)
                 }
             ),
         )
@@ -115,6 +198,20 @@ internal class Agenda private constructor(private val context: Context) {
         } catch (e: IOException) {
             file.failWrite(out)
         }
+        TodoWidget.refresh(context)
+    }
+
+    /** All those that some reminder has. */
+    val tags
+        get() = all.flatMap { it.tags }.distinct().sortedBy { it.lowercase() }
+
+    fun parts(id: Long) = all.filter { it.parent == id }
+
+    /** Done or not, and its parts with it. */
+    fun tick(reminder: Reminder) {
+        val now = if (reminder.done == 0L) System.currentTimeMillis() else 0
+        put(reminder.copy(done = now))
+        if (now != 0L) parts(reminder.id).filter { it.done == 0L }.forEach { put(it.copy(done = now)) }
     }
 
     operator fun get(id: Long) = all.firstOrNull { it.id == id }
@@ -129,10 +226,10 @@ internal class Agenda private constructor(private val context: Context) {
     }
 
     fun remove(id: Long) {
-        val old = this[id] ?: return
-        all = all.filter { it.id != id }
+        val old = all.filter { it.id == id || it.parent == id }.ifEmpty { return }
+        all = all - old.toSet()
         write()
-        call(old.copy(due = 0))
+        old.forEach { call(it.copy(due = 0)) }
     }
 
     fun add(list: ReminderList) {
@@ -152,9 +249,14 @@ internal class Agenda private constructor(private val context: Context) {
     fun callAll() = all.forEach(::call)
 
     private fun call(reminder: Reminder) {
+        call(reminder, "reminder", 0)
+        call(reminder, "early", reminder.early)
+    }
+
+    private fun call(reminder: Reminder, name: String, before: Int) {
         val alarms = context.getSystemService(AlarmManager::class.java)
         val intent =
-            Intent(context, ReminderReceiver::class.java).setData(Uri.parse("reminder:${reminder.id}"))
+            Intent(context, ReminderReceiver::class.java).setData(Uri.parse("$name:${reminder.id}"))
         val wait =
             PendingIntent.getBroadcast(
                 context,
@@ -163,8 +265,8 @@ internal class Agenda private constructor(private val context: Context) {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
         // Those without an hour are told at nine in the morning.
-        val at = if (reminder.timed) reminder.due else reminder.due + 9 * 3600_000L
-        if (reminder.due == 0L || reminder.done != 0L || at <= System.currentTimeMillis()) {
+        val at = (if (reminder.timed) reminder.due else reminder.due + 9 * 3600_000L) - before * 60_000L
+        if (reminder.due == 0L || reminder.done != 0L || (name == "early" && before == 0) || at <= System.currentTimeMillis()) {
             alarms.cancel(wait)
         } else {
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, wait)
@@ -188,13 +290,24 @@ class ReminderReceiver : BroadcastReceiver() {
         val reminder = agenda[id] ?: return
         val manager = context.getSystemService(NotificationManager::class.java)
         if (intent.action == DONE) {
-            agenda.put(reminder.copy(done = System.currentTimeMillis()))
+            agenda.tick(reminder)
+            reminder.again()?.let(agenda::put)
             manager.cancel(TAG, id.hashCode())
             return
         }
         if (reminder.done != 0L) return
         manager.createNotificationChannel(
             NotificationChannel(TAG, context.getString(R.string.reminders), NotificationManager.IMPORTANCE_HIGH)
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(URGENT, context.getString(R.string.reminders_urgent), NotificationManager.IMPORTANCE_HIGH)
+                .apply {
+                    setSound(
+                        RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
+                        AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build(),
+                    )
+                    enableVibration(true)
+                }
         )
         val open =
             PendingIntent.getActivity(
@@ -214,12 +327,12 @@ class ReminderReceiver : BroadcastReceiver() {
         manager.notify(
             TAG,
             id.hashCode(),
-            Notification.Builder(context, TAG)
+            Notification.Builder(context, if (reminder.urgent) URGENT else TAG)
                 .setSmallIcon(R.drawable.reminders_mono)
                 .setColor(list?.color ?: Agenda.BLUE)
                 .setContentTitle(reminder.text)
-                .setContentText(list?.name)
-                .setCategory(Notification.CATEGORY_REMINDER)
+                .setContentText(reminder.notes.ifBlank { list?.name })
+                .setCategory(if (reminder.urgent) Notification.CATEGORY_ALARM else Notification.CATEGORY_REMINDER)
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .addAction(Notification.Action.Builder(null, context.getString(R.string.reminders_mark), done).build())
@@ -229,6 +342,7 @@ class ReminderReceiver : BroadcastReceiver() {
 
     private companion object {
         const val TAG = "reminders"
+        const val URGENT = "urgent"
         const val DONE = "org.theangelos.studio.REMINDER_DONE"
     }
 }

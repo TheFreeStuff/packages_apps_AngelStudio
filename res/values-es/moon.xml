@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The Angel OS Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="moon_title">Luna</string>
+    <string name="moon_about">Consulta la fase lunar actual y más.</string>
+    <string name="sun_title">Amanecer y atardecer</string>
+    <string name="sun_about">Consulta el próximo amanecer y atardecer de tu ubicación.</string>
+    <string name="sun_rise">Amanecer</string>
+    <string name="sun_set">Atardecer</string>
+    <string name="sun_rise_at">Amanecer: %1$s</string>
+    <string name="sun_set_at">Atardecer: %1$s</string>
+    <string name="moon_illumination">Iluminación</string>
+    <string name="moon_rise">Salida</string>
+    <string name="moon_set">Puesta</string>
+    <string name="moon_new">Luna nueva</string>
+    <string name="moon_waxing_crescent">Luna creciente</string>
+    <string name="moon_first">Cuarto creciente</string>
+    <string name="moon_waxing_gibbous">Gibosa creciente</string>
+    <string name="moon_full">Luna llena</string>
+    <string name="moon_waning_gibbous">Gibosa menguante</string>
+    <string name="moon_last">Cuarto menguante</string>
+    <string name="moon_waning_crescent">Luna menguante</string>
+</resources>

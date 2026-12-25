@@ -6,6 +6,13 @@
     </style>
 
     <!-- White with a soft shadow reads on any wallpaper. -->
+    <!-- Nothing is seen until there is a picture. -->
+    <style name="Theme.AngelStudio.Shot">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
     <style name="WidgetText">
         <item name="android:shadowColor">#99000000</item>
         <item name="android:shadowDy">2</item>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The Angel OS Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/now_row"
+    android:layout_width="match_parent"
+    android:layout_height="6dp">
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="1.5dp"
+        android:layout_gravity="center_vertical"
+        android:background="#FFFF3B30"
+        android:contentDescription="@null" />
+    <ImageView
+        android:layout_width="5dp"
+        android:layout_height="5dp"
+        android:layout_gravity="center_vertical"
+        android:background="@drawable/widget_now"
+        android:contentDescription="@null" />
+</FrameLayout>

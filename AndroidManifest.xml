@@ -7,6 +7,7 @@
     <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
@@ -124,6 +125,27 @@
             android:name=".ReminderReceiver"
             android:exported="false" />
 
+        <!-- Where the screenshots go when they are taken. Only SystemUI can open it. -->
+        <activity
+            android:name=".ShotActivity"
+            android:configChanges="assetsPaths|colorMode|density|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|layoutDirection|locale|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:permission="android.permission.STATUS_BAR_SERVICE"
+            android:screenOrientation="portrait"
+            android:taskAffinity="org.theangelos.shot"
+            android:theme="@style/Theme.AngelStudio.Shot" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="org.theangelos.studio.shots"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shots" />
+        </provider>
+
         <!-- For the editor of the lock screen, which is a window of SystemUI. -->
         <activity
             android:name=".LockPhotoActivity"
@@ -159,16 +181,7 @@
             android:name=".GlassRoom"
             android:exported="true"
             android:label="@string/ios_glass"
-            android:targetActivity=".StudioActivity">
-            <intent-filter>
-                <action android:name="com.android.settings.action.IA_SETTINGS" />
-            </intent-filter>
-            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.display" />
-            <meta-data android:name="com.android.settings.title" android:resource="@string/ios_glass" />
-            <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ios_glass" />
-            <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
-            <meta-data android:name="com.android.settings.icon_color_scheme" android:value="blue" />
-        </activity-alias>
+            android:targetActivity=".StudioActivity" />
 
         <activity-alias
             android:name=".ColorRoom"
@@ -369,7 +382,7 @@
         <receiver
             android:name=".MonthWidget"
             android:exported="false"
-            android:label="@string/widget_month">
+            android:label="@string/widget_whole_month">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -378,10 +391,40 @@
                 android:resource="@xml/widget_month" />
         </receiver>
 
+        <!-- Whoever keeps the calendar tells it that something changed. -->
+        <receiver
+            android:name=".NextWidget"
+            android:exported="true"
+            android:label="@string/widget_next">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.PROVIDER_CHANGED" />
+                <data android:scheme="content" />
+                <data android:host="com.android.calendar" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_next" />
+        </receiver>
+
+        <receiver
+            android:name=".TodoWidget"
+            android:exported="false"
+            android:label="@string/widget_list">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_todo" />
+        </receiver>
+
         <receiver
             android:name=".WeatherWidget"
             android:exported="false"
-            android:label="@string/weather">
+            android:label="@string/widget_forecast">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -391,9 +434,33 @@
         </receiver>
 
         <receiver
+            android:name=".SunWidget"
+            android:exported="false"
+            android:label="@string/sun_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_sun" />
+        </receiver>
+
+        <receiver
+            android:name=".MoonWidget"
+            android:exported="false"
+            android:label="@string/moon_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_moon" />
+        </receiver>
+
+        <receiver
             android:name=".ClockWidget"
             android:exported="false"
-            android:label="@string/widget_clock">
+            android:label="@string/widget_city">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

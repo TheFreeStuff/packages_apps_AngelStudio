@@ -8,8 +8,9 @@
     <!-- Always a square, whatever the cell of the home screen measures. -->
     <FrameLayout
         android:id="@android:id/background"
-        android:layout_width="152dp"
-        android:layout_height="152dp"
+        android:layout_width="160dp"
+        android:layout_height="160dp"
+        android:layout_marginTop="4dp"
         android:layout_gravity="top|center_horizontal"
         android:background="@drawable/widget_card"
         android:clipToOutline="true">
@@ -26,7 +27,8 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
-            android:padding="15dp">
+            android:paddingHorizontal="17.5dp"
+            android:paddingVertical="17dp">
 
             <TextView
                 android:id="@+id/city"
@@ -96,7 +98,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="top"
-        android:layout_marginTop="158dp"
+        android:layout_marginTop="170dp"
         android:gravity="center"
         android:text="@string/weather"
         android:textColor="#FFFFFFFF"

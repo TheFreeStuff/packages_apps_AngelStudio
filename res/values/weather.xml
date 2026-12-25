@@ -55,4 +55,32 @@
     <string name="sky_snow">Snow</string>
     <string name="sky_showers">Showers</string>
     <string name="sky_storm">Thunderstorms</string>
+    <string name="weather_conditions">Conditions</string>
+    <string name="weather_precipitation">Precipitation</string>
+    <string name="weather_unit">Temperature (%1$s)</string>
+    <string name="weather_rain_about">Intensity • Chance of Rain</string>
+    <string name="weather_wind_about">Speed (%1$s) • Gusts</string>
+    <string name="weather_usual">Averages</string>
+    <string name="weather_usual_high">from average daily high</string>
+    <string name="weather_usual_mean">Average</string>
+    <string name="weather_highest">H:%1$s</string>
+    <string name="weather_pressure_low">Low</string>
+    <string name="weather_pressure_high">High</string>
+    <string name="weather_moon_rise">Next Moonrise</string>
+    <string name="weather_moon_full">Next Full Moon</string>
+    <string name="weather_air">Air Quality</string>
+    <string name="weather_air_good">Good</string>
+    <string name="weather_air_middle">Moderate</string>
+    <string name="weather_air_some">Unhealthy for Sensitive Groups</string>
+    <string name="weather_air_bad">Unhealthy</string>
+    <string name="weather_air_very">Very Unhealthy</string>
+    <string name="weather_air_most">Hazardous</string>
+    <string name="weather_air_only">Air quality index is %1$d.</string>
+    <string name="weather_air_same">Air quality index is %1$d, which is similar to yesterday at about this time.</string>
+    <string name="weather_air_higher">Air quality index is %1$d, which is higher than yesterday at about this time.</string>
+    <string name="weather_air_lower">Air quality index is %1$d, which is lower than yesterday at about this time.</string>
+    <plurals name="weather_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
 </resources>

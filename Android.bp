@@ -14,6 +14,7 @@ android_app {
     privileged: true,
     system_ext_specific: true,
     required: [
+        "default-permissions-org.theangelos.studio.xml",
         "initial-package-stopped-states-org.theangelos.studio.xml",
         "privapp-permissions-org.theangelos.studio.xml",
     ],
@@ -24,6 +25,7 @@ android_app {
         "androidx.compose.runtime_runtime",
         "androidx.compose.ui_ui",
         "androidx.core_core-ktx",
+        "androidx.lifecycle_lifecycle-runtime-ktx",
         "zxing-core",
     ],
     optional_uses_libs: [
@@ -45,5 +47,12 @@ prebuilt_etc {
     name: "initial-package-stopped-states-org.theangelos.studio.xml",
     src: "initial-package-stopped-states-org.theangelos.studio.xml",
     sub_dir: "sysconfig",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "default-permissions-org.theangelos.studio.xml",
+    src: "default-permissions-org.theangelos.studio.xml",
+    sub_dir: "default-permissions",
     system_ext_specific: true,
 }
